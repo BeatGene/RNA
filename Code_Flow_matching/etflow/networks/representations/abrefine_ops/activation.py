@@ -2,6 +2,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 
 
 # from .linear import Linear_gaussian_init
@@ -195,6 +196,9 @@ class S2Activation(torch.nn.Module):
         Assume we only have one resolution
     '''
 
+    # Cap each temporary spherical grid at 64 MiB in BF16 or 128 MiB in FP32.
+    _MAX_GRID_ELEMENTS = 32 * 1024 * 1024
+
     def __init__(self, lmax, mmax):
         """Run __init__ method."""
         # code.
@@ -203,15 +207,31 @@ class S2Activation(torch.nn.Module):
         self.mmax = mmax
         self.act = torch.nn.SiLU()
 
-    def forward(self, inputs, SO3_grid):
-        """Run forward method."""
-        # code.
-        to_grid_mat = SO3_grid[self.lmax][self.mmax].get_to_grid_mat(device=None)  # `device` is not used
-        from_grid_mat = SO3_grid[self.lmax][self.mmax].get_from_grid_mat(device=None)
+    def _activate_grid(self, inputs, to_grid_mat, from_grid_mat):
         x_grid = torch.einsum("bai, zic -> zbac", to_grid_mat, inputs)
         x_grid = self.act(x_grid)
-        outputs = torch.einsum("bai, zbac -> zic", from_grid_mat, x_grid)
-        return outputs
+        return torch.einsum("bai, zbac -> zic", from_grid_mat, x_grid)
+
+    def forward(self, inputs, SO3_grid):
+        grid = SO3_grid[self.lmax][self.mmax]
+        to_grid_mat = grid.get_to_grid_mat(device=None)
+        from_grid_mat = grid.get_from_grid_mat(device=None)
+        elements_per_row = to_grid_mat.size(0) * to_grid_mat.size(1) * inputs.size(-1)
+        rows_per_chunk = max(1, self._MAX_GRID_ELEMENTS // elements_per_row)
+        if inputs.size(0) <= rows_per_chunk:
+            return self._activate_grid(inputs, to_grid_mat, from_grid_mat)
+
+        # Rows are independent in this activation. Recompute each chunk's grid
+        # during backward so the full set of temporary grids is never retained.
+        outputs = []
+        for chunk in inputs.split(rows_per_chunk, dim=0):
+            if torch.is_grad_enabled() and chunk.requires_grad:
+                output = checkpoint(self._activate_grid, chunk, to_grid_mat, from_grid_mat,
+                                    use_reentrant=False, preserve_rng_state=False)
+            else:
+                output = self._activate_grid(chunk, to_grid_mat, from_grid_mat)
+            outputs.append(output)
+        return torch.cat(outputs, dim=0)
 
 
 class SeparableS2Activation(torch.nn.Module):

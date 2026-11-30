@@ -56,7 +56,7 @@ def build_network(network_type, representation_type, output_head_type, represent
     attention = representation.core.equivariant_block
     del representation.core.equivariant_block  # head parameters are owned only by output_model
     if output_head_type == "abrefine":
-        head = ABRefineVectorHead(attention)
+        head = ABRefineVectorHead(attention, checkpoint_attention=representation.checkpoint_blocks)
     elif output_head_type == "linear":
         head = LinearVectorHead(kwargs["hidden_channels"])
     else:

@@ -2,6 +2,8 @@
 ## Download_PDB_RAW 
 alignment_pdb_ids_not_in_experimental_pure_rna.xlsx 5个原来脚本判断为纯RNA实际不是的PDB_id 
 
+build_rna_entity_metadata.py                        生成2241+77个cif文件的metadata
+
 check_cifs_against_rcsb.py                          检查服务器上2241+77cif文件
 
 download_out_cif.py                                 从experimental_pure_rna_pdb_ids.xlsx表2中下载OUT的cif文件(杂牌)

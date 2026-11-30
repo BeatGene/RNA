@@ -6,16 +6,17 @@ The same current/source conditioning contract is used as in TorchMD.
 import torch
 from torch import nn
 from .abrefine_core import ABRefineCore
-from .abrefine_ops.so3 import SO3_Embedding
+from .abrefine_ops.so3 import SO3_Embedding, checkpoint_so3
 from .abrefine_ops.edge_rot_mat import init_edge_rot_mat
 
 
 class ABRefineRepresentation(nn.Module):
     def __init__(self, hidden_channels, num_layers, num_rbf, num_heads,
                  cutoff_upper, max_z, node_attr_dim, edge_attr_dim,
-                 source_conditioning=True, **options):
+                 source_conditioning=True, checkpoint_blocks=False, **options):
         super().__init__()
         self.source_conditioning = source_conditioning
+        self.checkpoint_blocks = checkpoint_blocks
         self.hidden_channels = hidden_channels
         self.cutoff = cutoff_upper
         # One resolution is required by the RNA adapter. l>=1 yields vector output.
@@ -84,7 +85,11 @@ class ABRefineRepresentation(nn.Module):
             x.embedding[:, 1:4, :] = delta.unsqueeze(-1) * channels.unsqueeze(1) / norm.clamp_min(1e-8).unsqueeze(-1)
         x.embedding[:, 0, :] = scalar
         x.embedding = x.embedding + core.edge_degree_embedding(z, edges, edge_index).embedding
+        use_checkpoint = self.checkpoint_blocks and self.training and torch.is_grad_enabled()
         for block in core.blocks:
-            x = block(x, z, edges, edge_index, batch=batch)
+            if use_checkpoint:
+                x = checkpoint_so3(block, x, core.SO3_rotation, z, edges, edge_index, batch)
+            else:
+                x = block(x, z, edges, edge_index, batch=batch)
         x.embedding = core.norm(x.embedding)
         return x.embedding[:, 0], x.embedding[:, 1:4], z, pos, batch, (x, edges, edge_index)

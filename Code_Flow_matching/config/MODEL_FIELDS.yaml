@@ -229,6 +229,9 @@ model_args:
     default: null
     description: 发送给外部日志器（如W&B）的模型指标完整名称列表，如train/loss。null记录全部；空列表不发送模型指标。筛选涵盖梯度裁剪日志；内部callback_metrics仍保留。Lightning/W&B自动生成的epoch/global_step/系统指标及其他回调日志不受此字段控制。
 abrefine_representation_args:
+  checkpoint_blocks:
+    default: false
+    description: 训练时在反向传播中重算 ABRefine 表征块及 ABRefine 输出头，减少保存的中间张量。
   attn_hidden_channels:
     default: 64
     description: 注意力隐藏通道数。

@@ -7,7 +7,7 @@
 # source_conditioning may be set true independently without adding any loss.
 # Coordinates/graph/features are still loaded from the existing complete PT schema.
 # Uses Data_PT_V2; confirm that train/ and val/ exist before training.
-# Four GPUs with DDP, per-GPU batch=2, accumulation=6; effective global batch=48.
+# Four GPUs with DDP, per-GPU batch=1, accumulation=12; effective global batch=48.
 # BF16 mixed precision. A partial accumulation at epoch end can have fewer samples.
 # Existing flow_matching_loss is masked vector L2 (not squared MSE).
 # Edit data_dir/devices before training. eval_args is not consumed by train.py.
@@ -20,7 +20,7 @@ datamodule: BaseDataModule
 datamodule_args:
   data_dir: /storage9920/home/tinghao.xia/Data_PT_V2
   dataloader_args:
-    batch_size: 2
+    batch_size: 1
     num_workers: 2
     pin_memory: true
     persistent_workers: true
@@ -88,6 +88,7 @@ model_args:
   representation_type: abrefine
   output_head_type: abrefine
   representation_args:
+    checkpoint_blocks: true
     lmax_list:
     - 2
     mmax_list:
@@ -148,7 +149,7 @@ trainer_args:
   devices: 4
   accelerator: gpu
   strategy: ddp
-  accumulate_grad_batches: 6
+  accumulate_grad_batches: 12
   precision: bf16-mixed
   num_sanity_val_steps: 0
   gradient_clip_val: 5.0

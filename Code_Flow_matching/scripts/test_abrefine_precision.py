@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -18,11 +19,12 @@ import yaml
 from torch.nn.parallel import DistributedDataParallel
 
 from etflow.networks.factory import build_network
+from etflow.networks.representations.abrefine_ops.activation import S2Activation
 from etflow.networks.representations.abrefine_ops.edge_rot_mat import init_edge_rot_mat
-from etflow.networks.representations.abrefine_ops.so3 import SO3_Embedding, SO3_Rotation
+from etflow.networks.representations.abrefine_ops.so3 import SO3_Embedding, SO3_Grid, SO3_Rotation
 
 
-def small_network(source_conditioning=False):
+def small_network(source_conditioning=False, checkpoint_blocks=False):
     return build_network(
         network_type="TorchMDDynamics", representation_type="abrefine",
         output_head_type="abrefine", hidden_channels=8, num_layers=1,
@@ -30,6 +32,7 @@ def small_network(source_conditioning=False):
         node_attr_dim=674, edge_attr_dim=7,
         source_conditioning=source_conditioning,
         representation_args=dict(
+            checkpoint_blocks=checkpoint_blocks,
             lmax_list=[2], mmax_list=[2], grid_resolution=6,
             attn_hidden_channels=8, attn_alpha_channels=4,
             attn_value_channels=4, ffn_hidden_channels=16, edge_channels=8,
@@ -70,20 +73,23 @@ def ddp_worker(rank, store_path):
                             rank=rank, world_size=2)
     try:
         # Default find_unused_parameters=False must work over multiple updates.
-        model = DistributedDataParallel(small_network(), find_unused_parameters=False)
+        model = DistributedDataParallel(small_network(checkpoint_blocks=True),
+                                        find_unused_parameters=False)
         optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
-        for _ in range(2):
-            optimizer.zero_grad(set_to_none=True)
-            # Include no_sync accumulation, as used by the four-GPU baseline.
-            with model.no_sync():
+        # Exercise the checkpointed S2 path even with this tiny graph.
+        with patch.object(S2Activation, "_MAX_GRID_ELEMENTS", 4 * 6 * 6 * 8):
+            for _ in range(2):
+                optimizer.zero_grad(set_to_none=True)
+                # Include no_sync accumulation, as used by the four-GPU baseline.
+                with model.no_sync():
+                    with torch.autocast("cpu", dtype=torch.bfloat16):
+                        loss = model(**network_inputs()).square().mean() / 2
+                    loss.backward()
                 with torch.autocast("cpu", dtype=torch.bfloat16):
                     loss = model(**network_inputs()).square().mean() / 2
                 loss.backward()
-            with torch.autocast("cpu", dtype=torch.bfloat16):
-                loss = model(**network_inputs()).square().mean() / 2
-            loss.backward()
-            check_gradients(model)
-            optimizer.step()
+                check_gradients(model)
+                optimizer.step()
     finally:
         dist.destroy_process_group()
 
@@ -92,6 +98,77 @@ class ABRefinePrecisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(1)
+
+    def check_chunked_s2(self, device):
+        grid = SO3_Grid(2, 2, resolution=14, normalization="component").to(device)
+        grids = {2: {2: grid}}
+        activation = S2Activation(2, 2)
+        generator = torch.Generator().manual_seed(42)
+        x = torch.randn(37, 9, 8, generator=generator).to(device)
+        target = torch.randn(37, 9, 8, generator=generator).to(device)
+
+        def run(budget):
+            inp = x.detach().clone().requires_grad_()
+            saved = []
+
+            def pack(tensor):
+                saved.append(tensor.numel())
+                return tensor
+
+            with patch.object(S2Activation, "_MAX_GRID_ELEMENTS", budget):
+                with torch.autograd.graph.saved_tensors_hooks(pack, lambda tensor: tensor):
+                    with torch.autocast(device, dtype=torch.bfloat16):
+                        out = activation(inp, grids)
+                loss = (out.float() - target).square().mean()
+                (grad,) = torch.autograd.grad(loss, inp)
+            return out, grad, max(saved)
+
+        reference, reference_grad, reference_saved = run(2**25)
+        output, grad, chunked_saved = run(13 * 14 * 14 * 8)
+        self.assertEqual(output.dtype, torch.bfloat16)
+        torch.testing.assert_close(output, reference, atol=2e-3, rtol=1e-2)
+        torch.testing.assert_close(grad, reference_grad, atol=2e-5, rtol=2e-2)
+        self.assertLess(chunked_saved, reference_saved // 4)
+
+    def test_chunked_s2_reduces_saved_activations(self):
+        self.check_chunked_s2("cpu")
+
+    def check_block_checkpoint(self, device):
+        reference = small_network().to(device)
+        checkpointed = small_network(checkpoint_blocks=True).to(device)
+        checkpointed.load_state_dict(reference.state_dict())
+        first = network_inputs(device)
+        second = network_inputs(device)
+        second["pos"] = second["pos"] * second["pos"].new_tensor([1.1, 0.7, -0.8])
+
+        def run(model):
+            saved_bytes = 0
+
+            def pack(tensor):
+                nonlocal saved_bytes
+                saved_bytes += tensor.numel() * tensor.element_size()
+                return tensor
+
+            with torch.autograd.graph.saved_tensors_hooks(pack, lambda tensor: tensor):
+                with torch.autocast(device, dtype=torch.bfloat16):
+                    # The second forward replaces the rotation cache before backward.
+                    out_first = model(**first)
+                    out_second = model(**second)
+            (out_first.square().mean() + out_second.square().mean()).backward()
+            check_gradients(model)
+            return (out_first, out_second), saved_bytes
+
+        expected, reference_bytes = run(reference)
+        observed, checkpointed_bytes = run(checkpointed)
+        torch.testing.assert_close(observed, expected)
+        for (name, parameter), (_, baseline) in zip(checkpointed.named_parameters(),
+                                                    reference.named_parameters()):
+            torch.testing.assert_close(parameter.grad, baseline.grad, atol=2e-6, rtol=3e-3,
+                                       msg=lambda message: f"{name}: {message}")
+        self.assertLess(checkpointed_bytes, reference_bytes)
+
+    def test_block_checkpoint_preserves_outputs_and_gradients(self):
+        self.check_block_checkpoint("cpu")
 
     def test_source_switch_has_no_unused_parameters(self):
         for source_conditioning in (False, True):
@@ -190,6 +267,8 @@ class ABRefinePrecisionTests(unittest.TestCase):
     def test_cuda_bf16_forward_backward_and_geometry(self):
         if not torch.cuda.is_bf16_supported():
             self.skipTest("CUDA GPU does not support BF16")
+        self.check_block_checkpoint("cuda")
+        self.check_chunked_s2("cuda")
         model = small_network().cuda()
         with torch.autocast("cuda", dtype=torch.bfloat16):
             velocity = model(**network_inputs("cuda"))

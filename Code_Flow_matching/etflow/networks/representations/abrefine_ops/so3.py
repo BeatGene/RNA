@@ -17,6 +17,7 @@ import math
 from contextlib import contextmanager
 import torch
 import torch.nn as nn
+from torch.utils.checkpoint import checkpoint
 
 try:
     from e3nn import o3
@@ -42,6 +43,32 @@ def _geometry_precision(tensor):
         finally:
             if change_precision:
                 torch.set_float32_matmul_precision(previous)
+
+
+def checkpoint_so3(function, x, rotations, *args):
+    """Recompute a block with the spherical inputs and rotations of its forward."""
+    lmax = x.lmax_list.copy()
+    mmax = x.mmax_list.copy()
+    channels = x.num_channels
+    forward_matrices = [(rot.wigner, rot.wigner_inv) for rot in rotations]
+
+    def run(embedding, *inputs):
+        # Blocks can replace the original SO3_Embedding's tensor during forward.
+        spherical = SO3_Embedding(0, lmax.copy(), channels, embedding.device, embedding.dtype)
+        spherical.set_embedding(embedding)
+        spherical.set_lmax_mmax(lmax.copy(), mmax.copy())
+
+        # A later forward can replace the matrices before backward is called.
+        previous_matrices = [(rot.wigner, rot.wigner_inv) for rot in rotations]
+        try:
+            for rot, matrices in zip(rotations, forward_matrices):
+                rot.wigner, rot.wigner_inv = matrices
+            return function(spherical, *inputs)
+        finally:
+            for rot, matrices in zip(rotations, previous_matrices):
+                rot.wigner, rot.wigner_inv = matrices
+
+    return checkpoint(run, x.embedding, *args, use_reentrant=False)
 
 
 class CoefficientMappingModule(torch.nn.Module):
