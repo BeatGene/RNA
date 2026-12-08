@@ -72,8 +72,9 @@ class EuclideanDataset(Dataset):
         edge_index = data["edge_index"].long().contiguous()
         # [2,E] 包含:1.核苷酸内部 共价键连接(根据模板)
         #           2.核苷酸之间，添加磷酸二酯键
+        #           3.相邻残基C4'连接
         #           先不考虑修饰核苷酸
-        #           3.空间接触(先只考虑上面两种键)，根据当前坐标计算
+        #           4.空间接触(先只考虑上面三种键)，根据当前坐标计算
 
         edge_attr = data['edge_attr'].float() # [E,7]
         geometry_bond_index = data["geometry_bond_index"].long().contiguous()
