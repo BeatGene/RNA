@@ -1,0 +1,104 @@
+pdb_id	length	protenix_seed	protenix_sample	pre_refinement_aligned_rmsd	sample_pt	best_train_pdb	best_train_len	max_global_id	max_containment_id	max_lev_sim	exact_match	substring_match	overlap_reason	is_overlap
+6XKN	101	308	0	9.9057	/storage9920/home/tinghao.xia/Data_PT_V2/val/6xkn/seed_308/sample_0.pt	4RZD	101	0.9901	0.9901	0.9901	False	False	global_id>=0.8;lev_sim>=0.8	True
+6XKO	101	308	0	10.0033	/storage9920/home/tinghao.xia/Data_PT_V2/val/6xko/seed_308/sample_0.pt	4RZD	101	0.9901	0.9901	0.9901	False	False	global_id>=0.8;lev_sim>=0.8	True
+7E9I	33	343	0	0.5738	/storage9920/home/tinghao.xia/Data_PT_V2/val/7e9i/seed_343/sample_0.pt	3GCA	33	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7EDN	23	348	0	19.4022	/storage9920/home/tinghao.xia/Data_PT_V2/val/7edn/seed_348/sample_0.pt	5Z1I	21	0.8261	0.9048	0.8261	False	False	global_id>=0.8;lev_sim>=0.8	True
+7EEM	27	322	0	0.7722	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eem/seed_322/sample_0.pt	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7EFG	19	345	0	11.4458	/storage9920/home/tinghao.xia/Data_PT_V2/val/7efg/seed_345/sample_0.pt	4C40	19	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7EFH	19	345	0	10.0586	/storage9920/home/tinghao.xia/Data_PT_V2/val/7efh/seed_345/sample_0.pt	4C40	19	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7EOG	48	321	0	8.6938	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eog/seed_321/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EOH	49	347	0	8.5642	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eoh/seed_347/sample_0.pt	5KH8	47	0.5918	0.617	0.5918	False	False		False
+7EOI	49	345	0	8.4205	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eoi/seed_345/sample_0.pt	5KH8	47	0.5918	0.617	0.5918	False	False		False
+7EOJ	49	314	0	6.7893	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eoj/seed_314/sample_0.pt	5KH8	47	0.5918	0.617	0.5918	False	False		False
+7EOK	48	345	0	8.2619	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eok/seed_345/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EOL	48	328	0	8.2692	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eol/seed_328/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EOM	48	306	0	8.1648	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eom/seed_306/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EON	48	335	0	9.184	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eon/seed_335/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EOO	48	315	0	8.6941	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eoo/seed_315/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EOP	48	340	0	8.8425	/storage9920/home/tinghao.xia/Data_PT_V2/val/7eop/seed_340/sample_0.pt	2AU4	41	0.5833	0.6829	0.5833	False	False		False
+7EXY	16	325	0	5.672	/storage9920/home/tinghao.xia/Data_PT_V2/val/7exy/seed_325/sample_0.pt	1KOS	17	0.6471	0.6875	0.7059	False	False		False
+7FHI	20	338	0	3.9023	/storage9920/home/tinghao.xia/Data_PT_V2/val/7fhi/seed_338/sample_0.pt	2QH3	23	0.7391	0.85	0.7391	False	False		False
+7FJ0	20	342	0	4.964	/storage9920/home/tinghao.xia/Data_PT_V2/val/7fj0/seed_342/sample_0.pt	1QWA	21	0.7143	0.75	0.7143	False	False		False
+7KUB	60	343	0	18.2153	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kub/seed_343/sample_0.pt	4OJI	54	0.6333	0.7037	0.5833	False	False		False
+7KUC	16	324	0	2.6032	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kuc/seed_324/sample_0.pt	1WTT	14	0.75	0.8571	0.625	False	False		False
+7KUD	13	301	0	2.7434	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kud/seed_301/sample_0.pt	1C0O	14	0.7857	0.8462	0.7143	False	False		False
+7KVT	83	312	0	20.826	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kvt/seed_312/sample_0.pt	5UZA	71	0.7108	0.831	0.7108	False	False		False
+7KVU	83	345	0	11.7683	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kvu/seed_345/sample_0.pt	5UZA	71	0.7108	0.831	0.7108	False	False		False
+7KVV	83	341	0	19.5244	/storage9920/home/tinghao.xia/Data_PT_V2/val/7kvv/seed_341/sample_0.pt	5UZA	71	0.7108	0.831	0.7108	False	False		False
+7M3V	27	319	0	0.3946	/storage9920/home/tinghao.xia/Data_PT_V2/val/7m3v/seed_319/sample_0.pt	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7MKT	23	339	0	8.9323	/storage9920/home/tinghao.xia/Data_PT_V2/val/7mkt/seed_339/sample_0.pt	2K5Z	29	0.6207	0.7826	0.5862	False	False		False
+7MLW	128	340	0	2.1677	/storage9920/home/tinghao.xia/Data_PT_V2/val/7mlw/seed_340/sample_0.pt	5U3G	85	0.5703	0.8588	0.5703	False	False		False
+7POF	14	348	0	1.7288	/storage9920/home/tinghao.xia/Data_PT_V2/val/7pof/seed_348/sample_0.pt	2Y95	14	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7PS8	23	301	0	7.8941	/storage9920/home/tinghao.xia/Data_PT_V2/val/7ps8/seed_301/sample_0.pt	7JU1	29	0.5517	0.6957	0.4828	False	False		False
+7PTK	720	314	0	29.0446	/storage9920/home/tinghao.xia/Data_PT_V2/val/7ptk/seed_314/sample_0.pt	5G2Y	704	0.4944	0.5057	0.4944	False	False		False
+7PTQ	544	326	0	25.0082	/storage9920/home/tinghao.xia/Data_PT_V2/val/7ptq/seed_326/sample_0.pt	2A64	417	0.5092	0.6643	0.5092	False	False		False
+7PTS	558	332	3	29.1348	/storage9920/home/tinghao.xia/Data_PT_V2/val/7pts/seed_332/sample_3.pt	2A64	417	0.4964	0.6643	0.4964	False	False		False
+7Q48	22	309	0	12.7976	/storage9920/home/tinghao.xia/Data_PT_V2/val/7q48/seed_309/sample_0.pt	6E7L	22	0.6818	0.6818	0.5	False	False		False
+7Q6L	22	338	0	11.8565	/storage9920/home/tinghao.xia/Data_PT_V2/val/7q6l/seed_338/sample_0.pt	2QH3	23	0.6087	0.6364	0.5217	False	False		False
+7QA2	22	334	0	11.149	/storage9920/home/tinghao.xia/Data_PT_V2/val/7qa2/seed_334/sample_0.pt	4A4U	22	0.6364	0.6364	0.5	False	False		False
+7QDU	552	345	0	27.9054	/storage9920/home/tinghao.xia/Data_PT_V2/val/7qdu/seed_345/sample_0.pt	6WLS	388	0.4928	0.701	0.4928	False	False		False
+7QP2	27	344	0	0.9208	/storage9920/home/tinghao.xia/Data_PT_V2/val/7qp2/seed_344/sample_0.pt	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7R6N	393	345	0	2.7713	/storage9920/home/tinghao.xia/Data_PT_V2/val/7r6n/seed_345/sample_0.pt	6WLS	388	0.9542	0.9665	0.9466	False	False	global_id>=0.8;lev_sim>=0.8	True
+7RWR	38	340	0	6.7697	/storage9920/home/tinghao.xia/Data_PT_V2/val/7rwr/seed_340/sample_0.pt	1YSV	27	0.6579	0.9259	0.6579	False	False		False
+7SAM	171	324	0	13.4604	/storage9920/home/tinghao.xia/Data_PT_V2/val/7sam/seed_324/sample_0.pt	4GXY	172	0.5291	0.5322	0.5291	False	False		False
+7SHX	94	333	0	21.5229	/storage9920/home/tinghao.xia/Data_PT_V2/val/7shx/seed_333/sample_0.pt	5U3G	85	0.5426	0.6	0.5426	False	False		False
+7TD7	83	329	0	1.5051	/storage9920/home/tinghao.xia/Data_PT_V2/val/7td7/seed_329/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7TDA	83	341	0	1.7531	/storage9920/home/tinghao.xia/Data_PT_V2/val/7tda/seed_341/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7TDB	83	342	0	1.6518	/storage9920/home/tinghao.xia/Data_PT_V2/val/7tdb/seed_342/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7TDC	83	319	0	1.5703	/storage9920/home/tinghao.xia/Data_PT_V2/val/7tdc/seed_319/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7TZT	83	300	0	1.4219	/storage9920/home/tinghao.xia/Data_PT_V2/val/7tzt/seed_300/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7TZU	83	324	0	1.6865	/storage9920/home/tinghao.xia/Data_PT_V2/val/7tzu/seed_324/sample_0.pt	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7U4A	72	329	0	4.8894	/storage9920/home/tinghao.xia/Data_PT_V2/val/7u4a/seed_329/sample_0.pt	5TPY	71	0.9583	0.9718	0.9583	False	False	global_id>=0.8;lev_sim>=0.8	True
+7UCR	27	346	0	0.4163	/storage9920/home/tinghao.xia/Data_PT_V2/val/7ucr/seed_346/sample_0.pt	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7UGA	43	310	0	8.1437	/storage9920/home/tinghao.xia/Data_PT_V2/val/7uga/seed_310/sample_0.pt	2KPV	34	0.6047	0.7647	0.5814	False	False		False
+7UMC	70	345	0	14.7978	/storage9920/home/tinghao.xia/Data_PT_V2/val/7umc/seed_345/sample_0.pt	2N6W	68	0.5714	0.5882	0.5714	False	False		False
+7UMD	40	348	0	6.2307	/storage9920/home/tinghao.xia/Data_PT_V2/val/7umd/seed_348/sample_0.pt	2LHP	37	0.65	0.7027	0.575	False	False		False
+7UME	28	308	0	3.3581	/storage9920/home/tinghao.xia/Data_PT_V2/val/7ume/seed_308/sample_0.pt	2L5Z	26	0.7143	0.7692	0.5714	False	False		False
+7UQ6	86	339	0	6.9248	/storage9920/home/tinghao.xia/Data_PT_V2/val/7uq6/seed_339/sample_0.pt	6JXM	97	0.7526	0.8488	0.7629	False	False		False
+7URI	90	309	0	3.8445	/storage9920/home/tinghao.xia/Data_PT_V2/val/7uri/seed_309/sample_0.pt	6JXM	97	0.5876	0.6333	0.5876	False	False		False
+7URM	90	309	0	4.8602	/storage9920/home/tinghao.xia/Data_PT_V2/val/7urm/seed_309/sample_0.pt	6JXM	97	0.5876	0.6333	0.5876	False	False		False
+7UVT	387	349	0	5.1672	/storage9920/home/tinghao.xia/Data_PT_V2/val/7uvt/seed_349/sample_0.pt	7EZ0	387	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7UZ0	87	340	0	2.2897	/storage9920/home/tinghao.xia/Data_PT_V2/val/7uz0/seed_340/sample_0.pt	6JXM	97	0.7526	0.8391	0.7629	False	False		False
+7V06	43	318	0	15.6444	/storage9920/home/tinghao.xia/Data_PT_V2/val/7v06/seed_318/sample_0.pt	1CQ5	43	0.6047	0.6047	0.5116	False	False		False
+7V9E	68	325	0	12.7	/storage9920/home/tinghao.xia/Data_PT_V2/val/7v9e/seed_325/sample_0.pt	2NC1	67	0.5882	0.597	0.5882	False	False		False
+7VFT	23	315	0	21.2286	/storage9920/home/tinghao.xia/Data_PT_V2/val/7vft/seed_315/sample_0.pt	2RRC	22	0.7391	0.7727	0.6522	False	False		False
+7XD3	426	346	0	14.7541	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xd3/seed_346/sample_0.pt	6WLS	388	0.9108	1.0	0.9108	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XD4	423	331	0	9.7612	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xd4/seed_331/sample_0.pt	6WLS	388	0.9173	1.0	0.9173	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XD7	405	307	0	7.5331	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xd7/seed_307/sample_0.pt	6WLS	388	0.958	1.0	0.958	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XSK	388	325	0	5.4078	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xsk/seed_325/sample_0.pt	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XSL	388	325	0	5.7287	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xsl/seed_325/sample_0.pt	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XSM	388	325	0	5.3536	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xsm/seed_325/sample_0.pt	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7XSN	388	325	0	3.411	/storage9920/home/tinghao.xia/Data_PT_V2/val/7xsn/seed_325/sample_0.pt	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+7Y2B	13	330	0	11.7362	/storage9920/home/tinghao.xia/Data_PT_V2/val/7y2b/seed_330/sample_0.pt	5NXT	18	0.5556	0.7692	0.5	False	False		False
+7YC8	393	337	0	4.631	/storage9920/home/tinghao.xia/Data_PT_V2/val/7yc8/seed_337/sample_0.pt	6WLS	388	0.9873	1.0	0.9873	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+8BTZ	238	349	0	16.5023	/storage9920/home/tinghao.xia/Data_PT_V2/val/8btz/seed_349/sample_0.pt	3DHS	268	0.5373	0.605	0.5373	False	False		False
+8BWT	26	327	0	2.6621	/storage9920/home/tinghao.xia/Data_PT_V2/val/8bwt/seed_327/sample_0.pt	2NCI	28	0.7143	0.7692	0.6429	False	False		False
+8CLR	14	347	0	2.0599	/storage9920/home/tinghao.xia/Data_PT_V2/val/8clr/seed_347/sample_0.pt	1RNG	12	0.7857	0.9167	0.7857	False	False		False
+8CQ1	44	348	0	3.3984	/storage9920/home/tinghao.xia/Data_PT_V2/val/8cq1/seed_348/sample_0.pt	5KQE	36	0.6136	0.75	0.5909	False	False		False
+8FCS	71	312	0	3.3077	/storage9920/home/tinghao.xia/Data_PT_V2/val/8fcs/seed_312/sample_0.pt	4FEO	67	0.5915	0.6269	0.5915	False	False		False
+8FW4	210	334	0	2.9021	/storage9920/home/tinghao.xia/Data_PT_V2/val/8fw4/seed_334/sample_0.pt	4GMA	210	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+8HD6	419	304	0	13.3157	/storage9920/home/tinghao.xia/Data_PT_V2/val/8hd6/seed_304/sample_0.pt	6WLS	388	0.9236	0.9974	0.9236	False	False	global_id>=0.8;lev_sim>=0.8	True
+8HD7	419	327	0	8.241	/storage9920/home/tinghao.xia/Data_PT_V2/val/8hd7/seed_327/sample_0.pt	6WLS	388	0.9236	0.9974	0.9236	False	False	global_id>=0.8;lev_sim>=0.8	True
+8I43	19	305	0	5.3735	/storage9920/home/tinghao.xia/Data_PT_V2/val/8i43/seed_305/sample_0.pt	1UUU	19	0.7368	0.7368	0.5789	False	False		False
+8I44	19	302	0	4.7645	/storage9920/home/tinghao.xia/Data_PT_V2/val/8i44/seed_302/sample_0.pt	1I3X	19	0.7895	0.7895	0.6842	False	False		False
+8I45	19	325	0	3.9059	/storage9920/home/tinghao.xia/Data_PT_V2/val/8i45/seed_325/sample_0.pt	1UUU	19	0.7368	0.7368	0.5789	False	False		False
+8I46	19	300	0	4.0619	/storage9920/home/tinghao.xia/Data_PT_V2/val/8i46/seed_300/sample_0.pt	1QWA	21	0.7619	0.8421	0.7619	False	False		False
+8I7N	418	301	0	4.5794	/storage9920/home/tinghao.xia/Data_PT_V2/val/8i7n/seed_301/sample_0.pt	6WLS	388	0.9258	0.9974	0.9258	False	False	global_id>=0.8;lev_sim>=0.8	True
+8S95	157	340	0	24.0163	/storage9920/home/tinghao.xia/Data_PT_V2/val/8s95/seed_340/sample_0.pt	7LYF	139	0.6688	0.7554	0.6688	False	False		False
+8SCF	30	315	0	3.4043	/storage9920/home/tinghao.xia/Data_PT_V2/val/8scf/seed_315/sample_0.pt	2N6S	36	0.6111	0.7333	0.5833	False	False		False
+8SCH	68	338	0	20.5364	/storage9920/home/tinghao.xia/Data_PT_V2/val/8sch/seed_338/sample_0.pt	2N8V	70	0.6	0.6176	0.5286	False	False		False
+8SP9	153	310	0	24.1824	/storage9920/home/tinghao.xia/Data_PT_V2/val/8sp9/seed_310/sample_0.pt	7LYG	142	0.6993	0.7535	0.6928	False	False		False
+8THV	29	310	0	5.4319	/storage9920/home/tinghao.xia/Data_PT_V2/val/8thv/seed_310/sample_0.pt	1ANR	29	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True
+8TJQ	440	309	0	5.171	/storage9920/home/tinghao.xia/Data_PT_V2/val/8tjq/seed_309/sample_0.pt	5J01	418	0.5477	0.5766	0.5477	False	False		False
+8TJV	417	327	0	6.3179	/storage9920/home/tinghao.xia/Data_PT_V2/val/8tjv/seed_327/sample_0.pt	5J01	418	0.5526	0.554	0.5526	False	False		False
+8TJX	440	309	0	3.5265	/storage9920/home/tinghao.xia/Data_PT_V2/val/8tjx/seed_309/sample_0.pt	5J01	418	0.5477	0.5766	0.5477	False	False		False
+8TNS	24	321	0	11.2078	/storage9920/home/tinghao.xia/Data_PT_V2/val/8tns/seed_321/sample_0.pt	2K5Z	29	0.6207	0.75	0.5862	False	False		False
+8U3M	31	306	0	5.3199	/storage9920/home/tinghao.xia/Data_PT_V2/val/8u3m/seed_306/sample_0.pt	1ANR	29	0.9355	1.0	0.9355	False	False	global_id>=0.8;lev_sim>=0.8	True
+8UYE	135	319	0	17.9842	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uye/seed_319/sample_0.pt	6N5S	123	0.5333	0.5854	0.5333	False	False		False
+8UYG	135	318	0	15.4905	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uyg/seed_318/sample_0.pt	6N5S	123	0.5333	0.5854	0.5333	False	False		False
+8UYJ	135	319	0	17.9994	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uyj/seed_319/sample_0.pt	6N5S	123	0.5333	0.5854	0.5333	False	False		False
+8UYK	135	312	0	14.6999	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uyk/seed_312/sample_0.pt	2QBZ	161	0.5528	0.6593	0.5528	False	False		False
+8UYL	135	312	0	15.3899	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uyl/seed_312/sample_0.pt	2QBZ	161	0.5528	0.6593	0.5528	False	False		False
+8UYM	135	312	0	17.3889	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uym/seed_312/sample_0.pt	2QBZ	161	0.5528	0.6593	0.5528	False	False		False
+8UYP	143	341	0	21.8166	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uyp/seed_341/sample_0.pt	4KQY	119	0.5315	0.6387	0.5315	False	False		False
+8UYS	124	317	0	20.0042	/storage9920/home/tinghao.xia/Data_PT_V2/val/8uys/seed_317/sample_0.pt	6OL3	112	0.5806	0.6429	0.5806	False	False		False

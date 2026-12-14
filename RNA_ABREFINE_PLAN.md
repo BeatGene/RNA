@@ -37,10 +37,11 @@
 
 已在实验室服务器 `dubhe`（`terminal-rn-56mt10-1xjkkynk`，192 CPU / 2.0 TiB RAM / 8 × NVIDIA H20-3e 140 GiB / 202 TB 可用磁盘）核验就绪：
 
-- **主训练环境**：`/storage9920/home/tinghao.xia/miniconda3/envs/dynarna`
-- **官方四指标评测环境（含 OpenStructure）**：`/storage9920/home/tinghao.xia/miniconda3/envs/foldbench/bin/ost`
+- **主训练与推理环境（Phase 0 实测更正）**：`/storage9920/home/tinghao.xia/miniconda3/envs/protenix-1.0.5`（PyTorch 2.7.1+cu126 + PyG + e3nn + gemmi + lightning）
+- **官方四指标评测环境（含 OpenStructure 2.8.0）**：`/storage9920/home/tinghao.xia/miniconda3/envs/foldbench/bin/ost`
 - **RNA 物理松弛 / MD 环境**：`/storage9920/home/tinghao.xia/miniconda3/envs/openmm_rna_ol3`（及 `openmm_rna_opes`）
-- **其他预装环境**：`bioemu2`、`protenix-1.0.5`、`rna_fm`、`rna_pdb`
+- **轻量分析环境**：`/storage9920/home/tinghao.xia/miniconda3/envs/dynarna`（含 Biopython）
+- **其他预装环境**：`bioemu2`、`rna_fm`、`rna_pdb`
 - **已验证数据资产**（详见 `SERVER.md`）：
   - `~/Data_PT_V2/`：schema-v2 `.pt`（train 758 PDB / 151,220 候选；val 103 rank-1；test 67 rank-1 含 9 条 FoldBench monomer RNA）
   - `~/Data_PT_V2_all_candidates_20261013/{val,test}`：全量候选归档
@@ -236,32 +237,37 @@ flowchart TD
 ### 6.1 阶段总览
 | Phase | 阶段名称 | 当前状态 | 关键产出路径 | 组会 PPT（`ppt-make`） | 通过标准（Gate）结论 |
 |---|---|---|---|---|---|
-| **Phase 0** | 基线体检、仓库重构、防泄漏切分与一键评测底座 | `PENDING` | — | 待生成 | 待启动 |
-| **Phase 1** | ABRefine 核心模块（Shift + RNA-RB）、训练提速与冒烟过拟合 | `PENDING` | — | 待生成 | 待启动 |
+| **Phase 0** | 基线体检、仓库重构、防泄漏切分与一键评测底座 | `DONE` | `data_manifests/`, `abrefine_rna/`, `reports/phase0/` | `PPT/Phase0_20261214_组会汇报.pptx` (audit 0/0/0) | **PASS**：双口径证 88%–91.4% 源于立体化学过滤；冻结 `val_clean(69)`/`test_frozen(67)`；一键评测落地；6 项单测全绿 |
+| **Phase 1** | ABRefine 核心模块（Shift + RNA-RB）、训练提速与冒烟过拟合 | `IN_PROGRESS` | — | 待生成 | 即将启动 |
 | **Phase 2** | 分子表示范式对决（R1 全原子 vs R2 骨架+刚体碱基 vs R3 轻量松弛） | `PENDING` | — | 待生成 | 待启动 |
 | **Phase 3** | 单因素受控消融与 RNA 特性增强 | `PENDING` | — | 待生成 | 待启动 |
 | **Phase 4** | 长链数据扩增、物理松弛与迭代/多步精化 | `PENDING` | — | 待生成 | 待启动 |
 | **Phase 5** | 独立终测、外部基线对比与论文资产交付 | `PENDING` | — | 待生成 | 待启动 |
 
 ### 6.2 核心实验结果对比表（均基于 `val_clean`；终评单独标明 `test_frozen`）
-| Exp ID | 描述（表示 / 骨干 / 损失 / 特征） | Split | lDDT ↑ | lDDT_no_stereo ↑ | TM ↑ | GDT-TS ↑ | C3′ RMSD ↓ | All-atom RMSD ↓ | OST 违例中位数 (clash/bond/angle) | <2Å ΔRMSD | 吞吐 / 耗时 | 状态/备注 |
+| Exp ID | 描述（表示 / 骨干 / 损失 / 特征） | Split | lDDT ↑ | lDDT_no_stereo ↑ | TM ↑ | GDT-TS ↑ | C3′ RMSD ↓ | All-atom RMSD ↓ | OST 违例中位数 (clash/bond/angle) | <2Å ΔC3′ | 吞吐 / 耗时 | 状态/备注 |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|---|
-| `Raw-Protenix` | Protenix rank-1 输入基线 | `val_all (103)` | 0.6773 | 待补 | 0.5002 | 0.5701 | 9.3790 | 9.3504 | 待补 | 0.000 | — | 历史参考 |
-| `Legacy-V3-e49` | TorchMD 全原子 + 几何/mobility | `val_all (103)` | 0.3084 | 待补 | 0.4731 | 0.5577 | 9.0480 | 8.9618 | 恶化 | 恶化 | — | 历史参考 |
-| `Legacy-AB-e06` | ABRefine 全原子 + 纯 L2（无 RB/Shift） | `val_all (103)` | 0.0638 | 待补 | 0.4797 | 0.5488 | 8.8662 | — | 严重恶化 | — | 较慢 | 历史参考 |
+| `Raw-Protenix` | Protenix rank-1 输入基线 | `val_clean (69)` | 0.6106 | 0.6426 | 0.3697 | 0.4756 | 11.2538 | 11.3115 | 2 / 0 / 0 | 0.000 | — | 官方开发基准 |
+| `Legacy-V3-e49` | TorchMD 全原子 + 几何/mobility | `val_clean (69)` | 0.2016 | 0.5935 | 0.3339 | 0.4555 | 11.1299 | 11.1109 | 223 / 292 / 222 | +0.144 | — | 88.0% 立体化学掉分 |
+| `Legacy-AB-e06` | ABRefine 全原子 + 纯 L2（无 RB/Shift） | `val_clean (69)` | 0.0042 | 0.5747 | 0.3382 | 0.4449 | 11.0683 | 11.0750 | 495 / 548 / 331 | +0.091 | 较慢 | 88.8% 立体化学掉分 |
+| `Raw-Protenix` | Protenix rank-1 输入基线 | `test_frozen (67)` | 0.6656 | 0.6920 | 0.4617 | 0.5253 | 11.2951 | 11.3297 | 2 / 0 / 0 | 0.000 | — | 冻结终测基准 |
+| `Legacy-V3-e49` | TorchMD 全原子 + 几何/mobility | `test_frozen (67)` | 0.2558 | 0.6569 | 0.4346 | 0.5094 | 11.2451 | 11.2471 | 140 / 250 / 144 | +0.172 | — | 91.4% 立体化学掉分 |
+| `Legacy-AB-e06` | ABRefine 全原子 + 纯 L2（无 RB/Shift） | `test_frozen (67)` | 0.0216 | 0.6270 | 0.4200 | 0.4886 | 11.0989 | 11.1068 | 258 / 496 / 212 | +0.466 | 较慢 | 89.9% 立体化学掉分 |
 
 ### 6.3 断点续跑与容灾状态快照（任何休眠 / 终止 / 交接前必须更新）
-- **最后更新时间**：2026-12-14
-- **当前所处阶段**：尚未开始执行（计划书已定稿，待新会话 `/goal` 启动 Phase 0）
-- **本地与服务器同步状态**：当前对应本地 commit 待推送（含新版 `AGENT.md` 与 `RNA_ABREFINE_PLAN.md`）
+- **最后更新时间**：2026-12-14 19:52 (+08:00)
+- **当前所处阶段**：Phase 0 全部 Gate 已通过，即将提交推送并进入 Phase 1
+- **本地与服务器同步状态**：`abrefine_rna/`、`data_manifests/`、`reports/phase0/`、`AGENT.md`、`SERVER.md`、`RNA_ABREFINE_PLAN.md` 双端同步完成
 - **远端运行中任务（PID / GPU / 命令 / 日志）**：无
 - **最新可用 Checkpoint（远端绝对路径）**：历史基线位于 `~/Code_Flow_matching/checkpoints/{rna_refinement_v3_residual_mobility,rna_abrefine_baseline}`
 - **异常终止原因与报错摘录**：无
 - **已排除假设 / 踩坑记录**：
-  - 已知此前 `abrefine_epoch06` 未启用 RB Loss 与 Shift Loss 且全原子 `max_num_neighbors=64` 导致训练极慢、lDDT 崩至 0.022；
-  - 已知服务器 `val` 存在 21/103 条与 `train` 同序列重叠，需在 Phase 0.2 清洗冻结 `val_clean`。
+  - 实测确证：`protenix-1.0.5`（而非 `dynarna`）才是服务器上含 PyTorch 2.7.1+cu126、PyG、e3nn、gemmi、lightning 的主训练环境；
+  - 实测确证：`val` 存在 **34/103（33.0%）** 与 `train` 同源重叠（21 条 100% 相同 + 13 条 82%–99% 同源），清洗后的 `val_clean`（69 条，输入 C3′ RMSD 11.25 Å）与 `test_frozen`（67 条，11.30 Å）难度高度一致；
+  - 实测确证：88.0%–91.4% 的 lDDT 崩溃来自 OST 立体化学过滤（93.4% 键长违例位于单残基内碱基/磷酸/核糖刚体，70.5% 碰撞为残基内碰撞）；
+  - 安全整改：已删除根目录明文密钥 `wb.txt`，后续建议用户在 W&B 后台轮换该 API Key。
 - **下一步立即执行动作**：
-  1. Phase 0.1：在 `dubhe` 使用 `foldbench` 环境补跑现有 `v3_epoch49` / `abrefine_epoch06` 的 OST `lddt_no_stereochecks` 与违例分解诊断；
-  2. Phase 0.2：筛选并冻结无同源泄漏的 `val_clean` 与 `test_frozen` 清单；
-  3. Phase 0.3：搭建一键多指标评估脚本并完成 `Raw-Protenix` 在 `val_clean` 上的建档；
-  4. Phase 0.4：按标准规范重构本地仓库目录、清理缓存并同步服务器，使用 `ppt-make` skill 生成 Phase 0 组会 PPT 后提交推送。
+  1. 提交并推送 Phase 0 全部成果至 `main/master`；
+  2. 进入 Phase 1.1：基于 OpenStructure CCD 几何标准构建 A/U/G/C 理想刚体模板库与全向量化 `rna_rb_loss`（核糖环 + 磷酸骨架 + 碱基环 + 跨残基 `O3'-P` 键长/键角 + clash）；
+  3. Phase 1.2：忠实实现 ABRefine Shift Loss（Asymmetric Huber $\delta=0.5$ + Quantile $\tau=0.8$ + 门控 Angle Loss + 柔性权重 $W_i$）；
+  4. Phase 1.3–1.4：搭建 `Data_PT_V2` 高吞吐长度分桶 DataLoader，在 `dubhe` 空闲 H20 GPU 上执行 10-step Profiling 与 8 样本（含 `>200 nt` 长链）过拟合冒烟验证，冲刺 Gate 1（C3′ RMSD 降幅 >50%，OST 默认 lDDT >0.85）。

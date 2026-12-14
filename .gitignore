@@ -1,38 +1,51 @@
-# 忽略日志文件
+# OS & IDE
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Logs & experiment tracking
 *.log
+.wandb/
+*.wandb
+wandb/
+tb_logs/
 
-# 忽略JSON配置/数据文件
-*.json
+# Weights, large datasets & binaries
+*.ckpt
+*.pt
+!**/Jd.pt
+*.npy
+*.npz
+*.pdb
+*.cif
+*.tar.gz
+*.tar
+*.gz
+*.pdf
+*.whl
 
-# 忽略所有文本文件（如需保留重要txt，看下方例外规则）
+# Legacy raw text / json / csv (whitelist official manifests & reports)
 *.txt
 !Code/Download_PDB_RAW/requirements_pdb_pipeline.txt
+!abrefine_rna/requirements.txt
 
-# 忽略wandb训练日志整个文件夹
-.wandb/
-
-# 忽略模型 checkpoint 权重文件
-*.ckpt
-
-# 忽略蛋白质PDB结构文件
-*.pdb
-
-# -------- 可选：例外规则（白名单） --------
-# 如果你想保留 README.txt 这类重要文本，取消下面注释即可
-# !README.txt
-
-*.wandb
-
-*.pdf
-
-*.whl
+*.json
+!data_manifests/**/*.json
+!data_manifests/*.json
+!reports/**/*.json
+!abrefine_rna/**/*.json
+!Code_Flow_matching/evaluation/rank1_foldbench_v3e49_abe06_20261210_155348/export_settings.json
 
 *.csv
 !Code_Flow_matching/config/foldbench_monomer_rna_targets.csv
-
-*.tar.gz
-
-*.tar
-
-*.gz
-
+!data_manifests/**/*.csv
+!data_manifests/*.csv
+!reports/**/*.csv

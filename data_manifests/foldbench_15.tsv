@@ -1,0 +1,16 @@
+pdb_id	foldbench_id	chain_id	in_data_pt_v2	native_cif_exists	fb_seed_dirs	fb_rank1_seed	fb_rank1_sample	fb_rank1_score	fb_rank1_cif
+8UPT	8upt-assembly1	A	test	True	5	66	0	0.1249	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8upt_seed_66/8upt/seed_66/predictions/8upt_sample_0.cif
+9BUN	9bun-assembly1	A	none	True	5	42	0	0.4632	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_9bun_seed_42/9bun/seed_42/predictions/9bun_sample_0.cif
+8FB3	8fb3-assembly1	A	none	True	5	42	0	0.4458	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8fb3_seed_42/8fb3/seed_42/predictions/8fb3_sample_0.cif
+8V1I	8v1i-assembly1	A	none	True	5	101	0	0.6777	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8v1i_seed_101/8v1i/seed_101/predictions/8v1i_sample_0.cif
+8V1H	8v1h-assembly1	A	test	True	5	66	0	0.6671	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8v1h_seed_66/8v1h/seed_66/predictions/8v1h_sample_0.cif
+8ITS	8its-assembly1	A	test	True	5	2024	0	0.5898	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8its_seed_2024/8its/seed_2024/predictions/8its_sample_0.cif
+8HB8	8hb8-assembly1	A	test	True	5	42	0	0.7567	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8hb8_seed_42/8hb8/seed_42/predictions/8hb8_sample_0.cif
+8FZA	8fza-assembly1	A	none	True	5	8888	0	0.7308	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8fza_seed_8888/8fza/seed_8888/predictions/8fza_sample_0.cif
+7WII	7wii-assembly1	A	test	True	5	2024	0	0.9074	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_7wii_seed_2024/7wii/seed_2024/predictions/7wii_sample_0.cif
+7WIA	7wia-assembly1	A	test	True	5	2024	0	0.1426	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_7wia_seed_2024/7wia/seed_2024/predictions/7wia_sample_0.cif
+8XZR	8xzr-assembly1	A	none	True	5	101	0	0.8193	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8xzr_seed_101/8xzr/seed_101/predictions/8xzr_sample_0.cif
+7SXP	7sxp-assembly1	A	test	True	5	66	0	0.5138	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_7sxp_seed_66/7sxp/seed_66/predictions/7sxp_sample_0.cif
+9G7C	9g7c-assembly1	A	test	True	5	101	0	0.0906	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_9g7c_seed_101/9g7c/seed_101/predictions/9g7c_sample_0.cif
+7ZJ4	7zj4-assembly1	A	test	True	5	2024	0	0.7989	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_7zj4_seed_2024/7zj4/seed_2024/predictions/7zj4_sample_0.cif
+8UTG	8utg-assembly1	A	none	True	5	101	0	0.5217	/storage9920/home/tinghao.xia/Json_data/Foldbench_predictions/pred_output_8utg_seed_101/8utg/seed_101/predictions/8utg_sample_0.cif
