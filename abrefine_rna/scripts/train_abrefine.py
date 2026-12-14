@@ -43,10 +43,12 @@ from abrefine_rna.data.dataset import (
     prepare_sample_from_pt,
 )
 from abrefine_rna.data.r2_reconstruct import reconstruct_r2_to_all_atom
+from abrefine_rna.losses.local_dist_loss import RNALocalDistanceLoss
 from abrefine_rna.losses.rna_rb_loss import RNARigidBodyLoss
 from abrefine_rna.losses.shift_loss import ABRefineShiftLoss, compute_flexibility_weights
 from abrefine_rna.models.ema import ExponentialMovingAverage
 from abrefine_rna.models.equiformer import ABRefineRNAModel
+from abrefine_rna.models.torchmd_equivariant import TorchMDNetRNAModel
 from abrefine_rna.scripts.export_cif import write_refined_cif
 
 
@@ -125,13 +127,16 @@ def evaluate_fast_val(
     max_neighbors: int,
     shift_loss_fn: ABRefineShiftLoss,
     rb_loss_fn: RNARigidBodyLoss,
+    dist_loss_fn: Optional[RNALocalDistanceLoss] = None,
+    conf_gate_strength: float = 0.0,
     export_dir: Optional[Path] = None,
 ) -> Dict:
     """Fast GPU validation on all 69 val_clean targets (optionally exporting refined mmCIFs for OST)."""
     model.eval()
     ctx = ema.average_parameters(model) if ema is not None else _nullcontext()
 
-    shift_vals, rb_vals, in_rmsds, out_rmsds = [], [], [], []
+    shift_vals, rb_vals, dist_vals, in_rmsds, out_rmsds = [], [], [], [], []
+    pred_norms, cos_vals, lt2_deltas, b25_deltas = [], [], [], []
     if export_dir is not None:
         export_dir.mkdir(parents=True, exist_ok=True)
 
@@ -139,6 +144,7 @@ def evaluate_fast_val(
         for s in val_samples:
             b = collate_rna_batch([s])
             pos = b["pos_pred"].to(device)
+            pos_gt = b["pos_gt"].to(device)
             gt_disp = b["gt_disp"].to(device)
             tmask = b["target_mask"].to(device)
             z = b["atomic_numbers"].to(device)
@@ -155,6 +161,12 @@ def evaluate_fast_val(
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
                 pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
             pred_disp = pred_disp.float()
+            if conf_gate_strength > 0.0:
+                pl = b["atom_plddt"].to(device)
+                hc = b["has_confidence"].to(device)[b_idx]
+                gate = 1.0 - float(conf_gate_strength) * torch.relu((pl - 0.85) / 0.15).clamp(0.0, 1.0)
+                gate = torch.where(hc > 0.5, gate, torch.ones_like(gate))
+                pred_disp = pred_disp * gate.unsqueeze(-1)
 
             l_sh, _ = shift_loss_fn(pred_disp, gt_disp, tmask, b_idx)
             l_rb, _ = rb_loss_fn(
@@ -173,9 +185,26 @@ def evaluate_fast_val(
             )
             shift_vals.append(float(l_sh.item()))
             rb_vals.append(float(l_rb.item()))
+            if dist_loss_fn is not None:
+                l_d, _ = dist_loss_fn(
+                    pos + pred_disp, pos_gt, tmask, b["residue_index"].to(device), b_idx, pos_init=pos
+                )
+                dist_vals.append(float(l_d.item()))
 
-            in_rmsds.append(kabsch_rmsd_torch(pos, b["pos_gt"].to(device), tmask))
-            out_rmsds.append(kabsch_rmsd_torch(pos + pred_disp, b["pos_gt"].to(device), tmask))
+            pn = pred_disp[tmask].norm(dim=-1)
+            gn = gt_disp[tmask].norm(dim=-1)
+            cs = (pred_disp[tmask] * gt_disp[tmask]).sum(dim=-1) / (pn.clamp_min(1e-6) * gn.clamp_min(1e-6))
+            pred_norms.append(float(pn.mean().item()))
+            cos_vals.append(float(cs.mean().item()))
+
+            r_in = kabsch_rmsd_torch(pos, pos_gt, tmask)
+            r_out = kabsch_rmsd_torch(pos + pred_disp, pos_gt, tmask)
+            in_rmsds.append(r_in)
+            out_rmsds.append(r_out)
+            if r_in < 2.0:
+                lt2_deltas.append(r_out - r_in)
+            elif r_in < 5.0:
+                b25_deltas.append(r_out - r_in)
 
             if export_dir is not None:
                 refined_local = s["pos_pred"] + pred_disp.cpu() + s["centroid"].unsqueeze(0)
@@ -195,13 +224,20 @@ def evaluate_fast_val(
                 write_refined_cif(pt_path, refined_all, export_dir / f"{s['pdb_id']}.cif")
 
     model.train()
-    return {
+    res = {
         "val_shift": round(statistics.mean(shift_vals), 4),
         "val_rb": round(statistics.mean(rb_vals), 4),
+        "val_pred_norm": round(statistics.mean(pred_norms), 4),
+        "val_cos": round(statistics.mean(cos_vals), 4),
         "val_in_rmsd": round(statistics.mean(in_rmsds), 4),
         "val_out_rmsd": round(statistics.mean(out_rmsds), 4),
         "val_delta_rmsd": round(statistics.mean(in_rmsds) - statistics.mean(out_rmsds), 4),
+        "val_lt2A_d": round(statistics.mean(lt2_deltas), 4) if lt2_deltas else 0.0,
+        "val_2_5A_d": round(statistics.mean(b25_deltas), 4) if b25_deltas else 0.0,
     }
+    if dist_vals:
+        res["val_dist"] = round(statistics.mean(dist_vals), 4)
+    return res
 
 
 class _nullcontext:
@@ -273,7 +309,10 @@ def main() -> None:
                         default=Path.home() / "Code_Flow_matching/evaluation/phase0_stereo_diagnosis/ost_no_stereo/val")
 
     # Architecture & Representation
+    parser.add_argument("--backbone", choices=["equiformer_v2", "torchmd_net"], default="equiformer_v2")
     parser.add_argument("--representation", choices=["r1", "r2"], default="r2")
+    parser.add_argument("--conf-gate-strength", type=float, default=0.0,
+                        help="Smooth pLDDT-based displacement damping above pLDDT=0.85 for <2A protection")
     parser.add_argument("--num-layers", type=int, default=4)
     parser.add_argument("--sphere-channels", type=int, default=72)
     parser.add_argument("--attn-hidden-channels", type=int, default=64)
@@ -287,14 +326,23 @@ def main() -> None:
     parser.add_argument("--checkpoint-blocks", action="store_true", default=False)
 
     # Losses & Weighting
-    parser.add_argument("--loss-mode", choices=["shift", "l2"], default="shift")
+    parser.add_argument("--loss-mode", choices=["shift", "l2", "huber_vec"], default="huber_vec")
     parser.add_argument("--angle-weight", type=float, default=2.0)
     parser.add_argument("--huber-delta", type=float, default=0.5)
+    parser.add_argument("--vec-huber-delta", type=float, default=2.0)
     parser.add_argument("--quantile-tau", type=float, default=0.8)
     parser.add_argument("--l2-anchor-weight", type=float, default=0.5)
-    parser.add_argument("--beta-rb", type=float, default=2.0)
+    parser.add_argument("--w-dist", type=float, default=0.0)
+    parser.add_argument("--dist-cutoff", type=float, default=15.0)
+    parser.add_argument("--beta-rb", type=float, default=1.0)
+    parser.add_argument("--rb-bond-tol", type=float, default=0.025)
+    parser.add_argument("--rb-angle-tol", type=float, default=0.05)
+    parser.add_argument("--rb-unit-tol", type=float, default=0.05)
+    parser.add_argument("--rb-clash-cutoff", type=float, default=2.40)
+    parser.add_argument("--rb-smooth-guardrail", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--rb-warmup-epochs", type=int, default=0)
     parser.add_argument("--flex-weight-mode", choices=["uniform", "plddt", "stem_loop", "hybrid"], default="uniform")
+    parser.add_argument("--output-scale-init", type=float, default=0.02)
 
     # Data & Training
     parser.add_argument("--epochs", type=int, default=15)
@@ -302,6 +350,9 @@ def main() -> None:
     parser.add_argument("--long-chain-mult", type=float, default=1.5)
     parser.add_argument("--max-atoms-per-batch", type=int, default=18000)
     parser.add_argument("--max-samples-per-batch", type=int, default=16)
+    parser.add_argument("--grad-accum-steps", type=int, default=1)
+    parser.add_argument("--cuda-mem-fraction", type=float, default=0.0,
+                        help="If > 0, enforce hard VRAM cap via torch.cuda.set_per_process_memory_fraction")
     parser.add_argument("--num-workers", type=int, default=8)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-5)
@@ -321,6 +372,9 @@ def main() -> None:
     torch.cuda.manual_seed_all(args.seed)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda" and args.cuda_mem_fraction > 0.0:
+        torch.cuda.set_per_process_memory_fraction(float(args.cuda_mem_fraction), device=device)
+        print(f"[{args.exp_name}] Enforced hard CUDA memory fraction = {args.cuda_mem_fraction:.2f}", flush=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "config.json").write_text(
         json.dumps({k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, indent=2) + "\n",
@@ -336,42 +390,68 @@ def main() -> None:
     ]
     extra_dim = int(val_samples[0]["extra_node_feat"].shape[-1])
 
-    model = ABRefineRNAModel(
-        num_layers=args.num_layers,
-        sphere_channels=args.sphere_channels,
-        attn_hidden_channels=args.attn_hidden_channels,
-        num_heads=args.num_heads,
-        attn_alpha_channels=32,
-        attn_value_channels=16,
-        ffn_hidden_channels=args.ffn_hidden_channels,
-        edge_channels=32,
-        lmax=2,
-        mmax=2,
-        grid_resolution=args.grid_resolution,
-        max_radius=args.max_radius,
-        num_distance_basis=128,
-        extra_node_dim=extra_dim,
-        alpha_drop=0.1,
-        drop_path_rate=0.05,
-        proj_drop=0.0,
-        checkpoint_blocks=args.checkpoint_blocks,
-        output_scale_init=0.05,
-    ).to(device)
+    if args.backbone == "torchmd_net":
+        model = TorchMDNetRNAModel(
+            num_layers=5,
+            hidden_channels=160,
+            num_heads=8,
+            max_radius=args.max_radius,
+            num_distance_basis=128,
+            extra_node_dim=extra_dim,
+            output_scale_init=args.output_scale_init,
+        ).to(device)
+    else:
+        model = ABRefineRNAModel(
+            num_layers=args.num_layers,
+            sphere_channels=args.sphere_channels,
+            attn_hidden_channels=args.attn_hidden_channels,
+            num_heads=args.num_heads,
+            attn_alpha_channels=32,
+            attn_value_channels=16,
+            ffn_hidden_channels=args.ffn_hidden_channels,
+            edge_channels=32,
+            lmax=2,
+            mmax=2,
+            grid_resolution=args.grid_resolution,
+            max_radius=args.max_radius,
+            num_distance_basis=128,
+            extra_node_dim=extra_dim,
+            alpha_drop=0.1,
+            drop_path_rate=0.05,
+            proj_drop=0.0,
+            checkpoint_blocks=args.checkpoint_blocks,
+            output_scale_init=args.output_scale_init,
+        ).to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"[{args.exp_name}] Model params: {n_params/1e6:.2f}M | extra_dim={extra_dim}", flush=True)
+    print(f"[{args.exp_name}] Backbone={args.backbone} | Model params: {n_params/1e6:.2f}M | extra_dim={extra_dim}", flush=True)
 
     ema = ExponentialMovingAverage(model, decay=args.ema_decay) if args.use_ema else None
     shift_loss_fn = ABRefineShiftLoss(
         mode=args.loss_mode,
         huber_delta=args.huber_delta,
+        vec_huber_delta=args.vec_huber_delta,
         quantile_tau=args.quantile_tau,
         angle_weight=args.angle_weight,
         l2_anchor_weight=args.l2_anchor_weight,
     ).to(device)
+    dist_loss_fn = (
+        RNALocalDistanceLoss(
+            cutoff=args.dist_cutoff,
+            init_cutoff=min(12.0, args.dist_cutoff),
+            max_neighbors_gt=48 if args.representation == "r2" else 24,
+            max_neighbors_init=24 if args.representation == "r2" else 16,
+        ).to(device)
+        if args.w_dist > 0.0
+        else None
+    )
     rb_loss_fn = RNARigidBodyLoss(
         w_base_rb=2.0, w_ribose_rb=3.0, w_phos_rb=3.0,
         w_bond=6.0, w_angle=6.0, w_clash=4.0,
-        bond_tol_a=0.006, angle_tol_cos=0.012, clash_cutoff_a=2.65,
+        bond_tol_a=args.rb_bond_tol,
+        angle_tol_cos=args.rb_angle_tol,
+        rb_tol_a=args.rb_unit_tol,
+        clash_cutoff_a=args.rb_clash_cutoff,
+        smooth_guardrail=args.rb_smooth_guardrail,
     ).to(device)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
@@ -444,7 +524,10 @@ def main() -> None:
             cur_beta_rb = args.beta_rb * (0.25 + 0.75 * (epoch / float(args.rb_warmup_epochs)))
 
         model.train()
-        tr_loss_sum, tr_sh_sum, tr_rb_sum, n_batches, n_samples_ep = 0.0, 0.0, 0.0, 0, 0
+        tr_loss_sum, tr_sh_sum, tr_rb_sum, tr_dist_sum, n_batches, n_samples_ep, skipped_steps = 0.0, 0.0, 0.0, 0.0, 0, 0, 0
+        accum_steps = max(1, int(args.grad_accum_steps))
+        accum_counter = 0
+        opt.zero_grad(set_to_none=True)
 
         for batch in loader:
             global_step += 1
@@ -467,9 +550,14 @@ def main() -> None:
                 pos, b_idx, max_radius=args.max_radius, max_neighbors=args.max_neighbors, static_edge_index=static_e
             )
 
-            opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
                 pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
+            if args.conf_gate_strength > 0.0:
+                pl_tr = batch["atom_plddt"].to(device, non_blocking=True)
+                hc_tr = batch["has_confidence"].to(device, non_blocking=True)[b_idx]
+                g_tr = 1.0 - float(args.conf_gate_strength) * torch.relu((pl_tr - 0.85) / 0.15).clamp(0.0, 1.0)
+                g_tr = torch.where(hc_tr > 0.5, g_tr, torch.ones_like(g_tr))
+                pred_disp = pred_disp * g_tr.unsqueeze(-1)
 
             pos_ref = pos + pred_disp
             flex_w = compute_flexibility_weights(
@@ -540,19 +628,47 @@ def main() -> None:
                     clash_exclusion_index=batch["clash_exclusion_index"].to(device, non_blocking=True),
                 )
             loss = l_shift + cur_beta_rb * l_rb
+            l_dist_val = 0.0
+            if dist_loss_fn is not None:
+                l_dist, _ = dist_loss_fn(
+                    pos_ref,
+                    batch["pos_gt"].to(device, non_blocking=True),
+                    tmask,
+                    batch["residue_index"].to(device, non_blocking=True),
+                    b_idx,
+                    pos_init=pos,
+                )
+                loss = loss + args.w_dist * l_dist
+                l_dist_val = float(l_dist.item())
             if not torch.isfinite(loss):
-                print(f"[WARN] Non-finite loss at ep={epoch} step={global_step}, skipping step", flush=True)
+                skipped_steps += 1
+                opt.zero_grad(set_to_none=True)
+                accum_counter = 0
+                if skipped_steps <= 5 or skipped_steps % 50 == 0:
+                    print(f"[WARN] Non-finite loss at ep={epoch} step={global_step} pdbs={batch['pdb_ids']}, skipping", flush=True)
                 continue
 
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
-            opt.step()
-            if ema is not None:
-                ema.update(model)
+            (loss / float(accum_steps)).backward()
+            accum_counter += 1
+            if accum_counter >= accum_steps:
+                grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+                if not torch.isfinite(grad_norm):
+                    skipped_steps += 1
+                    opt.zero_grad(set_to_none=True)
+                    accum_counter = 0
+                    if skipped_steps <= 5 or skipped_steps % 50 == 0:
+                        print(f"[WARN] Non-finite grad_norm={grad_norm} at ep={epoch} step={global_step} pdbs={batch['pdb_ids']}, skipping", flush=True)
+                    continue
+                opt.step()
+                opt.zero_grad(set_to_none=True)
+                accum_counter = 0
+                if ema is not None:
+                    ema.update(model)
 
             tr_loss_sum += float(loss.item())
             tr_sh_sum += float(l_shift.item())
             tr_rb_sum += float(l_rb.item())
+            tr_dist_sum += l_dist_val
             n_batches += 1
             n_samples_ep += len(batch["pdb_ids"])
 
@@ -562,7 +678,8 @@ def main() -> None:
 
         val_fast = evaluate_fast_val(
             model, ema, val_samples, device, args.representation,
-            args.max_radius, args.max_neighbors, shift_loss_fn, rb_loss_fn, export_dir=cif_dir,
+            args.max_radius, args.max_neighbors, shift_loss_fn, rb_loss_fn,
+            dist_loss_fn=dist_loss_fn, conf_gate_strength=args.conf_gate_strength, export_dir=cif_dir,
         )
 
         rec = {
@@ -574,6 +691,8 @@ def main() -> None:
             "tr_loss": round(tr_loss_sum / max(1, n_batches), 4),
             "tr_shift": round(tr_sh_sum / max(1, n_batches), 4),
             "tr_rb": round(tr_rb_sum / max(1, n_batches), 4),
+            "tr_dist": round(tr_dist_sum / max(1, n_batches), 4),
+            "skipped_steps": skipped_steps,
             **val_fast,
         }
 

@@ -1,0 +1,13 @@
+model	group	metric	n_targets	before_mean	after_mean	after_median	mean_improvement	median_improvement	ci95_low	ci95_high	wilcoxon_p	ttest_p	improved	tied	worsened	clashes_med	bonds_med	angles_med	clashes_mean	bonds_mean	angles_mean
+input	all	lddt	69	0.6106	0.6106	0.615	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+input	all	lddt_no_stereo	69	0.6426	0.6426	0.657	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+input	all	tm_score	69	0.3697	0.3697	0.33	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+input	all	gdt_ts	69	0.4756	0.4756	0.484	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+input	all	c3_rmsd	69	11.2538	11.2538	8.649	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+input	all	all_atom_rmsd	69	11.3115	11.3115	8.6941	0.0	0.0	0.0	0.0	1.000e+00	1.000e+00	0	69	0	2	0	0	7.26	0.16	0.19
+raw_openmm_relax	all	lddt	69	0.6106	0.6251	0.643	0.0145	0.005	0.003	0.0248	2.271e-05	1.065e-02	44	14	11	0	0	0	0.43	1.17	1.38
+raw_openmm_relax	all	lddt_no_stereo	69	0.6426	0.6425	0.657	-0.0001	0.0	-0.0004	0.0003	9.506e-01	7.587e-01	17	26	26	0	0	0	0.43	1.17	1.38
+raw_openmm_relax	all	tm_score	69	0.3697	0.3699	0.332	0.0002	0.0	-0.0014	0.0019	1.698e-01	7.899e-01	28	26	15	0	0	0	0.43	1.17	1.38
+raw_openmm_relax	all	gdt_ts	69	0.4756	0.4754	0.48	-0.0002	0.0	-0.0024	0.0013	3.553e-01	7.992e-01	14	48	7	0	0	0	0.43	1.17	1.38
+raw_openmm_relax	all	c3_rmsd	69	11.2538	11.2471	8.644	0.0068	0.002	0.0023	0.0132	9.510e-05	2.094e-02	43	11	15	0	0	0	0.43	1.17	1.38
+raw_openmm_relax	all	all_atom_rmsd	69	11.3115	11.3146	8.7035	-0.0032	-0.0036	-0.0051	-0.0011	3.716e-05	2.614e-03	21	1	47	0	0	0	0.43	1.17	1.38

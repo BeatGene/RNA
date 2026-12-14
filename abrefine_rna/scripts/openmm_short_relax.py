@@ -84,11 +84,11 @@ def relax_single_cif(
     restraint.addPerParticleParameter("y0")
     restraint.addPerParticleParameter("z0")
 
-    init_mod_nm = mod.positions.value_in_unit(unit.nanometer)
+    init_mod_nm = np.asarray(mod.positions.value_in_unit(unit.nanometer), dtype=np.float64)
     heavy_indices = []
     for idx, atom in enumerate(mod.topology.atoms()):
         if atom.element is not None and atom.element.symbol not in ("H", "D"):
-            x0, y0, z0 = init_mod_nm[idx]
+            x0, y0, z0 = float(init_mod_nm[idx, 0]), float(init_mod_nm[idx, 1]), float(init_mod_nm[idx, 2])
             restraint.addParticle(idx, [x0, y0, z0])
             heavy_indices.append(idx)
     system.addForce(restraint)

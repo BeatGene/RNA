@@ -72,12 +72,13 @@ def compute_flexibility_weights(
 
 
 class ABRefineShiftLoss(nn.Module):
-    """ABRefine Shift Loss: Asymmetric Huber + Quantile Modulus + Gated Angle + optional L2 anchor."""
+    """ABRefine Shift Loss, coupled Vector Huber (`huber_vec`), and Vector L2 (`l2`) losses."""
 
     def __init__(
         self,
         mode: str = "shift",
         huber_delta: float = 0.5,
+        vec_huber_delta: float = 2.0,
         quantile_tau: float = 0.8,
         quantile_weight: float = 0.5,
         angle_weight: float = 1.0,
@@ -86,10 +87,11 @@ class ABRefineShiftLoss(nn.Module):
         eps: float = 1e-6,
     ) -> None:
         super().__init__()
-        if mode not in ("shift", "l2"):
-            raise ValueError(f"mode must be 'shift' or 'l2', got {mode}")
+        if mode not in ("shift", "l2", "huber_vec"):
+            raise ValueError(f"mode must be 'shift', 'l2', or 'huber_vec', got {mode}")
         self.mode = mode
         self.huber_delta = float(huber_delta)
+        self.vec_huber_delta = float(vec_huber_delta)
         self.quantile_tau = float(quantile_tau)
         self.quantile_weight = float(quantile_weight)
         self.angle_weight = float(angle_weight)
@@ -144,6 +146,20 @@ class ABRefineShiftLoss(nn.Module):
                     "vec_l2": loss_l2.detach(),
                     "mod_loss": torch.zeros_like(loss_l2).detach(),
                     "angle_loss": torch.zeros_like(loss_l2).detach(),
+                }
+
+            if self.mode == "huber_vec":
+                # Coupled 3D vector Huber / Smooth-L1: quadratic bowl for <delta (unbiased conditional
+                # expectation E[v_gt | G], zero overshooting on <2 A & uncertain regions), linear above
+                # delta to prevent >10 A misfold outliers from dominating gradients.
+                vd = self.vec_huber_delta
+                vec_huber = torch.where(vec_l2 <= vd, 0.5 * (vec_l2 * vec_l2) / vd, vec_l2 - 0.5 * vd)
+                loss_vh = _graph_weighted_mean(vec_huber)
+                return loss_vh, {
+                    "shift_total": loss_vh.detach(),
+                    "vec_l2": loss_l2.detach(),
+                    "mod_loss": torch.zeros_like(loss_vh).detach(),
+                    "angle_loss": torch.zeros_like(loss_vh).detach(),
                 }
 
             # Smooth vector norms

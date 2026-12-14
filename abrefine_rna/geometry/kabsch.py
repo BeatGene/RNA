@@ -53,11 +53,11 @@ def batched_kabsch_align(
         p_c = (p - p_mean) * w_exp
         q_c = (q - q_mean) * w_exp
 
-        # Covariance H = P_c^T Q_c  -> [B, 3, 3]
-        cov = torch.bmm(p_c.transpose(1, 2), q_c)
-        # Tiny diagonal jitter avoids degenerate identical singular value gradient NaNs in SVD
-        eye = torch.eye(3, dtype=torch.float32, device=p.device).unsqueeze(0)
-        cov_reg = cov + (eps * 1e-2) * eye
+        # Covariance H = P_c^T Q_c -> compute SVD in FP64 with distinct symmetry-breaking diagonal jitter
+        # to guarantee distinct singular values (prevents 1/(s_i^2 - s_j^2) NaN in SVD backward!).
+        cov = torch.bmm(p_c.transpose(1, 2), q_c).double()
+        jitter = torch.diag(torch.tensor([1e-5, 2e-5, 3e-5], dtype=torch.float64, device=p.device)).unsqueeze(0)
+        cov_reg = cov + jitter
 
         u, _, vh = torch.linalg.svd(cov_reg)
         v = vh.transpose(1, 2)
@@ -66,10 +66,10 @@ def batched_kabsch_align(
         # Ensure right-handed rotation (det(R) = +1)
         det = torch.linalg.det(torch.bmm(v, ut))
         sign = torch.where(det < 0.0, -torch.ones_like(det), torch.ones_like(det))
-        diag = torch.ones((bsz, 3), dtype=torch.float32, device=p.device)
+        diag = torch.ones((bsz, 3), dtype=torch.float64, device=p.device)
         diag[:, 2] = sign
         # R = V diag(1, 1, sign) U^T  so that (p_c @ R^T) ~ q_c
-        rot = torch.bmm(v * diag.unsqueeze(1), ut)
+        rot = torch.bmm(v * diag.unsqueeze(1), ut).float()
 
         aligned = torch.bmm(p - p_mean, rot.transpose(1, 2)) + q_mean
         trans = q_mean - torch.bmm(p_mean, rot.transpose(1, 2))

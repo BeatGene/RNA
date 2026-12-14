@@ -115,8 +115,8 @@ def _build_geometry_tables(
     _add_angle(lookup[:, ID_O5], lookup[:, ID_C5], lookup[:, ID_C4], 3)
     _add_angle(lookup[:, ID_C5], lookup[:, ID_C4], lookup[:, ID_C3], 4)
     _add_angle(lookup[:, ID_C4], lookup[:, ID_C3], lookup[:, ID_O3], 5)
-    # 6, 9, 10: glycosidic junction angles C4'-C1'-N, O4'-C1'-N, C2'-C1'-N
-    _add_angle(lookup[:, ID_C4], lookup[:, ID_C1], base_anchor, 6)
+    # 9, 10: true covalent glycosidic junction angles O4'-C1'-N, C2'-C1'-N
+    # (C4'-C1'-N is non-bonded across the ribose ring ~120-135 deg and is already governed by dual-pucker R2-ribose RB!)
     _add_angle(lookup[:, ID_O4], lookup[:, ID_C1], base_anchor, 9)
     _add_angle(lookup[:, ID_C2], lookup[:, ID_C1], base_anchor, 10)
 
@@ -165,15 +165,15 @@ def prepare_sample_from_pt(
     raw = torch.load(pt_path, map_location="cpu", weights_only=True)
     r2_mode = representation == "r2"
 
-    pos_gt_all = raw["pos"].float()
-    pos_pred_all = raw["pos_pred"].float()
+    pos_gt_all = torch.nan_to_num(raw["pos"].float(), nan=0.0, posinf=0.0, neginf=0.0)
+    pos_pred_all = torch.nan_to_num(raw["pos_pred"].float(), nan=0.0, posinf=0.0, neginf=0.0)
     target_mask_all = raw["target_mask"].bool().reshape(-1)
     z_all = raw["atomic_numbers"].long().reshape(-1)
     atom_name_all = raw["atom_name_id"].long().reshape(-1)
     res_idx_all = raw["residue_index"].long().reshape(-1)
     res_type_seq = raw["residue_type_id"].long().reshape(-1)  # [L]
     res_type_all = res_type_seq[res_idx_all]  # [N_all]
-    plddt_all = raw["atom_plddt"].float().reshape(-1).clamp(0.0, 1.0)
+    plddt_all = torch.nan_to_num(raw["atom_plddt"].float().reshape(-1), nan=0.5).clamp(0.0, 1.0)
 
     # Optional near-native / identity protection augmentation (train only)
     has_conf_val = 1.0
@@ -247,7 +247,7 @@ def prepare_sample_from_pt(
     # Build optional extra node features (RNA-FM 640d + pLDDT + has_confidence + unpaired_proxy)
     extra_parts = []
     if use_rnafm:
-        rnafm_res = raw["rnafm_embedding"].float()  # [L, 640]
+        rnafm_res = torch.nan_to_num(raw["rnafm_embedding"].float(), nan=0.0, posinf=0.0, neginf=0.0)  # [L, 640]
         extra_parts.append(rnafm_res[res_idx])
     if use_confidence:
         hc = torch.full((pos_pred.shape[0], 1), has_conf_val, dtype=torch.float32)

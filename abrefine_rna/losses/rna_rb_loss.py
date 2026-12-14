@@ -36,13 +36,13 @@ BACKBONE_ANGLE_IDEAL_DEG = (
     IDEAL_O3_P_O5_ANGLE_DEG,  # 1: O3'(i) - P(i+1) - O5'(i+1) ~ 104.0 deg
     IDEAL_P_O5_C5_ANGLE_DEG,  # 2: P(i)   - O5'(i) - C5'(i)   ~ 120.9 deg
     111.5,                    # 3: O5'(i) - C5'(i) - C4'(i)   ~ 111.5 deg
-    115.2,                    # 4: C5'(i) - C4'(i) - C3'(i)   ~ 115.2 deg
-    110.2,                    # 5: C4'(i) - C3'(i) - O3'(i)   ~ 110.2 deg
-    109.5,                    # 6: C4'(i) - C1'(i) - N9/N1(i) ~ 109.5 deg
+    115.8,                    # 4: C5'(i) - C4'(i) - C3'(i)   ~ 115.8 deg
+    112.5,                    # 5: C4'(i) - C3'(i) - O3'(i)   ~ 112.5 deg
+    124.1,                    # 6: (deprecated non-bonded C4'-C1'-N, kept only for index compat)
     108.2,                    # 7: O3'(i-1)-P(i)   - OP1(i)   ~ 108.2 deg
     108.2,                    # 8: O3'(i-1)-P(i)   - OP2(i)   ~ 108.2 deg
-    108.5,                    # 9: O4'(i) - C1'(i) - N9/N1(i) ~ 108.5 deg
-    113.5,                    # 10: C2'(i)- C1'(i) - N9/N1(i) ~ 113.5 deg
+    108.8,                    # 9: O4'(i) - C1'(i) - N9/N1(i) ~ 108.8 deg
+    112.5,                    # 10: C2'(i)- C1'(i) - N9/N1(i) ~ 112.5 deg
 )
 
 
@@ -62,10 +62,12 @@ class RNARigidBodyLoss(nn.Module):
         w_bond: float = 4.0,
         w_angle: float = 4.0,
         w_clash: float = 4.0,
-        bond_tol_a: float = 0.008,
-        angle_tol_cos: float = 0.015,
-        clash_cutoff_a: float = 2.65,
+        bond_tol_a: float = 0.025,
+        angle_tol_cos: float = 0.05,
+        rb_tol_a: float = 0.05,
+        clash_cutoff_a: float = 2.40,
         clash_search_radius_a: float = 3.20,
+        smooth_guardrail: bool = True,
     ) -> None:
         super().__init__()
         self.w_base_rb = float(w_base_rb)
@@ -76,8 +78,10 @@ class RNARigidBodyLoss(nn.Module):
         self.w_clash = float(w_clash)
         self.bond_tol_a = float(bond_tol_a)
         self.angle_tol_cos = float(angle_tol_cos)
+        self.rb_tol_a = float(rb_tol_a)
         self.clash_cutoff_a = float(clash_cutoff_a)
         self.clash_search_radius_a = float(clash_search_radius_a)
+        self.smooth_guardrail = bool(smooth_guardrail)
 
         raw = load_ideal_templates(template_path)
 
@@ -137,7 +141,12 @@ class RNARigidBodyLoss(nn.Module):
         dist = torch.sqrt((diff * diff).sum(dim=-1) + 1e-8)
         err = (dist - ideal_bond_length.float()).abs()
         excess = torch.relu(err - self.bond_tol_a)
-        per_bond = 2.0 * excess * excess + excess
+        if self.smooth_guardrail:
+            # C1-smooth flat-bottom quadratic guardrail: zero gradient inside native tolerance,
+            # strong restoring force once exceeding bond_tol_a (well before OST ~0.10 A cutoff).
+            per_bond = 4.0 * excess * excess
+        else:
+            per_bond = 2.0 * excess * excess + excess
         # Combine mean + top-5% worst bonds so isolated O3'-P / O5'-C5' distortions are never diluted!
         k_top = max(1, int(per_bond.numel() * 0.05))
         top_vals = torch.topk(per_bond, k_top, largest=True).values
@@ -159,7 +168,10 @@ class RNARigidBodyLoss(nn.Module):
         cos_cur = ((v1 * v2).sum(dim=-1) / (n1 * n2)).clamp(-1.0, 1.0)
         cos_target = self.ideal_angle_cos[angle_type_id.long()]
         excess = torch.relu((cos_cur - cos_target).abs() - self.angle_tol_cos)
-        per_ang = 2.0 * excess * excess + 0.5 * excess
+        if self.smooth_guardrail:
+            per_ang = 4.0 * excess * excess
+        else:
+            per_ang = 2.0 * excess * excess + 0.5 * excess
         k_top = max(1, int(per_ang.numel() * 0.05))
         top_vals = torch.topk(per_ang, k_top, largest=True).values
         return per_ang.mean() + 0.5 * top_vals.mean()
@@ -200,7 +212,10 @@ class RNARigidBodyLoss(nn.Module):
 
         dist = torch.sqrt(dist_sq + 1e-8)
         overlap = torch.relu(self.clash_cutoff_a - dist)
-        per_pair = overlap * overlap + 0.5 * overlap
+        if self.smooth_guardrail:
+            per_pair = 2.0 * overlap * overlap
+        else:
+            per_pair = overlap * overlap + 0.5 * overlap
         # Scale by atom count with 5x amplification so steric clashes receive crisp repulsive forces
         return 5.0 * per_pair.sum() / float(max(1, pos.shape[0]))
 
@@ -233,7 +248,11 @@ class RNARigidBodyLoss(nn.Module):
                 tmpl_mask = mask & self.base_template_valid[rtype]
                 rmsd, valid = batched_kabsch_rmsd(coords, tmpl, mask=tmpl_mask, min_atoms=4)
                 if valid.any():
-                    loss_base = rmsd[valid].mean()
+                    if self.smooth_guardrail:
+                        ex = torch.relu(rmsd[valid] - self.rb_tol_a)
+                        loss_base = (4.0 * ex * ex).mean()
+                    else:
+                        loss_base = rmsd[valid].mean()
 
             # 2. Dual-pucker Ribose rigid-body Kabsch RMSD (C3'-endo vs C2'-endo -> min per residue!)
             loss_ribose = zero
@@ -248,7 +267,11 @@ class RNARigidBodyLoss(nn.Module):
                 valid = valid_c3 & valid_c2
                 if valid.any():
                     best_pucker_rmsd = torch.minimum(rmsd_c3, rmsd_c2)
-                    loss_ribose = best_pucker_rmsd[valid].mean()
+                    if self.smooth_guardrail:
+                        ex = torch.relu(best_pucker_rmsd[valid] - self.rb_tol_a)
+                        loss_ribose = (4.0 * ex * ex).mean()
+                    else:
+                        loss_ribose = best_pucker_rmsd[valid].mean()
 
             # 3. Phosphate tetrahedron rigid-body Kabsch RMSD (R1 only)
             loss_phos = zero
@@ -258,7 +281,11 @@ class RNARigidBodyLoss(nn.Module):
                 t_phos = self.phos_template.unsqueeze(0).expand(r_count, -1, -1)
                 rmsd_p, valid_p = batched_kabsch_rmsd(coords, t_phos, mask=mask, min_atoms=4)
                 if valid_p.any():
-                    loss_phos = rmsd_p[valid_p].mean()
+                    if self.smooth_guardrail:
+                        ex = torch.relu(rmsd_p[valid_p] - self.rb_tol_a)
+                        loss_phos = (4.0 * ex * ex).mean()
+                    else:
+                        loss_phos = rmsd_p[valid_p].mean()
 
             # 4. Covalent bond lengths (including cross-residue O3'-P)
             loss_bond = self._bond_loss(pos, bond_index, ideal_bond_length) if self.w_bond > 0 else zero
