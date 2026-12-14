@@ -249,7 +249,7 @@ flowchart TD
 | **Phase 2** | 分子表示范式对决（R1 全原子 vs R2 骨架+刚体碱基 vs R3 轻量松弛） | `DONE` | `abrefine_rna/losses/{local_dist_loss,rna_rb_loss}.py`, `reports/phase2/` | `PPT/Phase2_20261214_组会汇报.pptx` (audit 0/0/0) | **PASS**：全原子 R1 胜出！无松弛首超 Protenix（`lDDT 0.6134, p=1.7e-3`、`C3' -0.029Å, p=8.2e-10`、`AA -0.047Å`、`<2Å -0.007Å`）；叠加 2.1s OpenMM 达 `0.6292`（超 `Raw+OpenMM` `+0.0041`）且违例 `0/0/0` |
 | **Phase 3** | 单因素受控消融与 RNA 特性增强 | `DONE` | `reports/phase3/`, `abrefine_rna/models/torchmd_equivariant.py` | `PPT/Phase3_20261215_组会汇报.pptx` (audit 0/0/0) | **PASS**：纯神经最高 `lDDT 0.6240 (+0.0134)` 与 `Viol 0/0/0`；叠加 OpenMM 达 `0.6336 (+0.0230, p=8.4e-8)`；纯 3D 几何版免 RNA-FM/pLDDT 实现 8 项指标全大满贯；$l=2$ EqV2 完胜 TorchMD-Net (`+0.0113`) |
 | **Phase 4** | 长链数据扩增、物理松弛与迭代/多步精化 | `DONE` | `abrefine_rna/scripts/{infer_iterative,build_phase4_aug_decoys,infer_raw_cif}.py`, `reports/phase4/` | `PPT/Phase4_20261215_组会汇报.pptx` (audit 0/0/0) | **PASS**：纯神经 2-step 阻尼 `lDDT 0.6308 (+0.0202, 0.355s, 0/0/0)` 10× 提速且超越力场；`1-step+OpenMM` 达 `0.6356 (+0.0251)`；长链扩增单步即超力场 (`0.6260`)；锁定唯一主模型 `geom_only_10ep/best_ost.pt` |
-| **Phase 5** | 独立终测、外部基线对比与论文资产交付 | `IN_PROGRESS` | `reports/phase5/{eval_test_frozen_67,eval_test_frozen_clean65,eval_foldbench_15}/` | 生成中 | 冻结终测 (`test_frozen 67/65` + `foldbench_15 15/15`) 评测全部完成且全面胜出；GPU `1,2,6,7` 已提前 31 分钟完全清空；正在生成最终论文级图组、Phase 5 PPT 与文档收尾 |
+| **Phase 5** | 独立终测、外部基线对比与论文资产交付 | `DONE` | `reports/phase5/` (含 `eval_test_frozen_67`, `eval_test_frozen_clean65`, `eval_foldbench_15`, `stem_loop_summary.json`, `figures/`), `scripts/{make_phase5_figures,build_phase5_ppt}.py` | `PPT/Phase5_20261215_最终总结汇报.pptx` (audit 0/0/0) | **PASS（全闭环收官）**：`test_frozen (67)` 达 `0.6863` 纯神经(0.35s) / `0.6899` +OpenMM（超力场 `p=9.8e-4`）；`foldbench_15 (15/15)` 达 `0.6287 (+0.0375, p=3.2e-3)` 且 **6/6 OOD 100% 胜出**；Loop 环区精修达力场 **2.3×**；GPU `1,2,6,7` 已提前 32 分钟完全清空 |
 
 ### 6.2 核心实验结果对比表（均基于 `val_clean`；终评单独标明 `test_frozen`）
 | Exp ID | 描述（表示 / 骨干 / 损失 / 特征） | Split | lDDT ↑ | lDDT_no_stereo ↑ | TM ↑ | GDT-TS ↑ | C3′ RMSD ↓ | All-atom RMSD ↓ | OST 违例中位数 (clash/bond/angle) | <2Å ΔC3′ | 吞吐 / 耗时 | 状态/备注 |
@@ -287,26 +287,33 @@ flowchart TD
 | `Raw-Protenix` | Protenix rank-1 输入基线 | `test_frozen (67)` | 0.6656 | 0.6920 | 0.4617 | 0.5253 | 11.2951 | 11.3297 | 2 / 0 / 0 | 0.000 | — | 冻结终测基准 |
 | `Legacy-V3-e49` | TorchMD 全原子 + 几何/mobility | `test_frozen (67)` | 0.2558 | 0.6569 | 0.4346 | 0.5094 | 11.2451 | 11.2471 | 140 / 250 / 144 | +0.172 | — | 91.4% 立体化学掉分 |
 | `Legacy-AB-e06` | ABRefine 全原子 + 纯 L2（无 RB/Shift） | `test_frozen (67)` | 0.0216 | 0.6270 | 0.4200 | 0.4886 | 11.0989 | 11.1068 | 258 / 496 / 212 | +0.466 | 较慢 | 89.9% 立体化学掉分 |
+| `Raw + OpenMM OL3` | Protenix rank-1 + OpenMM Amber OL3 (80步, k=50) | `test_frozen (67)` | 0.6843 | 0.6922 | 0.4599 | 0.5258 | 11.2890 | 11.3334* | 0 / 0 / 0 | −0.063 | 3.59 s/RNA | AA RMSD 显著变差 (`+0.0038, p=1.1e-4`), `ns` 不显著 |
+| `TorchMD-Net (l=1)` | R1 (6Å) + TorchMD-Net (2.03M, 锁定对照) | `test_frozen (67)` | 0.6671 | 0.6941 | 0.4609 | 0.5264 | 11.2822 | 11.3068 | 1 / 1 / 0 | −0.015 | 0.08 s/RNA | lDDT 不显著 (`p=0.244`)，证实 $l=2$ 球谐必要性 |
+| `ABRefine-RNA 1-step` | 锁定主模型 (`geom_only_10ep`, 纯神经 1-step) | `test_frozen (67)` | **0.6837** | **0.6943** | 0.4613 | **0.5271** | **11.2792** | **11.3068** | **0 / 0 / 0** | **−0.052** | **0.23 s/RNA** | `p=1.7e-8`, 52/67 胜 |
+| `ABRefine-RNA 2-step` | **锁定主模型·极速纯神经** (`[1.0, 0.5]`, 零力场) | `test_frozen (67)` | **0.6863** | **0.6944** | 0.4606 | **0.5264** | **11.2767** | **11.3031** | **0 / 0 / 0** | **−0.047** | **0.35 s/RNA** | **10× 提速超越力场；Loop 环区降 −0.0475 Å (力场 2.3×)** |
+| `ABRefine-Aug 2-step+R3` | 长链扩增版 2-step + OpenMM OL3 | `test_frozen (67)` | **0.6885** | **0.6934** | **0.4617** | **0.5262** | **11.2835** | **11.3220** | **0 / 0 / 0** | **−0.062** | 2.50 s/RNA | `p=7.6e-9`, 54/67 胜 |
+| `ABRefine-RNA 1-step+R3` | **锁定主模型·极致精度** (1-step + OpenMM OL3) | `test_frozen (67)` | **0.6899** | **0.6941** | 0.4612 | **0.5272** | **11.2797** | **11.3142** | **0 / 0 / 0** | **−0.050** | 2.40 s/RNA | **终测总冠军 (`p=3.4e-10`)；头对头胜力场 `p=9.8e-4`** |
+| `ABRefine-RNA 1-step+R3` | 同上（洁净去重子集验证） | `test_clean65 (65)` | **0.6881** | **0.6924** | 0.4474 | **0.5213** | **11.0195** | **11.0645** | **0 / 0 / 0** | **−0.050** | 2.40 s/RNA | 相对输入 `+0.0247 (p=7.3e-10)`，超力场 `+0.0057` |
+| `Raw-Protenix (FB)` | FoldBench 全部 15 条单链 RNA（含 6 条全新 OOD） | `foldbench_15 (15)` | 0.5911 | 0.6379 | 0.3557 | 0.4277 | 15.9327 | 12.2796 | 6 / 0 / 0 | — | — | 外部跨预测器基准 |
+| `Raw + OpenMM OL3 (FB)` | FoldBench + OpenMM Amber OL3 | `foldbench_15 (15)` | 0.6176 | 0.6372 | 0.3567 | 0.4277 | 15.9296 | 12.2882* | 0 / 0 / 0 | — | 2.89 s/RNA | lDDT 不显著 (`p=0.076 NS`, 7/15)，AA 显著恶化 |
+| `ABRefine-RNA 2-step (FB)` | **零预处理直读 mmCIF·极速纯神经** (`infer_raw_cif.py`) | `foldbench_15 (15)` | **0.6197** | **0.6386** | **0.3577** | **0.4293** | **15.9221** | **12.0918** | 0 / 0 / 1 | — | **0.38 s/RNA** | **`p=2.2e-3` (13/15 胜)，6/6 OOD 100% 胜出** |
+| `ABRefine-Aug 2-step (FB)` | 长链扩增版直读 mmCIF 纯神经 | `foldbench_15 (15)` | **0.6216** | **0.6391** | **0.3574** | 0.4276 | **15.9248** | **12.2622** | 1 / 0 / 0 | — | **0.38 s/RNA** | **`p=2.1e-3` (13/15 胜)，纯神经 OOD 最高** |
+| `ABRefine-RNA 1-step+R3 (FB)` | **零预处理直读 mmCIF·极致精度** (1-step + OpenMM) | `foldbench_15 (15)` | **0.6287** | **0.6381** | **0.3568** | **0.4291** | **15.9243** | **12.1052** | **0 / 0 / 0** | — | **2.00 s/RNA** | **+0.0375 (`p=3.2e-3`), 头对头超力场 +0.0111 (`p=0.022`)** |
 
 ### 6.3 断点续跑与容灾状态快照（任何休眠 / 终止 / 交接前必须更新）
-- **最后更新时间**：2026-12-15 06:45 (+08:00)
-- **硬性 GPU 排班红线复核状态**：✅ **已提前 32 分钟 100% 达标！** 于 `2026-12-15 06:43 (+08:00)` 通过 `nvidia-smi` 实测确认 `dubhe` 服务器 **GPU 1, 2, 6, 7 全部为 `0% / 14 MiB / 143,143 MiB free`**，我账号下已无任何 GPU 占用进程；全部剩余工作（Phase 5 图表、PPT、文档与同步推送）均为纯本地 CPU 操作。
-- **当前所处阶段**：Phase 0–4 已全部 `DONE` 且均交付 0/0/0 审计组会 PPT；**Phase 5 计算与 OST 终审已 100% 完成**（`test_frozen 67`、`test_frozen_clean65`、`foldbench_15 15/15` 全线大胜），正在完成 Stem/Loop 统计、论文级主图与最终总结 PPT。
-- **本地与服务器同步状态**：100% 同步（`reports/phase4/`、`reports/phase5/` 已拉回本地，大权重留存远端）。
-- **远端运行中任务**：无（全部 GPU 训练与推理任务已安全收官并落盘）。
-- **定时任务**：`task-582` 保留至 `07:14 (+08:00)` 作为双保险（若提前收官完成目标可取消）。
+- **最后更新时间**：2026-12-15 06:54 (+08:00)
+- **硬性 GPU 排班红线复核状态**：✅ **已提前 32 分钟 100% 达标并二次复核！** `dubhe` 服务器 **GPU 1, 2, 6, 7 全部为 `0% / 14 MiB / 143,143 MiB free`**，我账号下 0 个 GPU 进程；双保险定时器 `task-582` 已随课题收官安全清理。
+- **当前所处阶段**：✅ **Phase 0 – Phase 5 全流程 100% 收官（ALL DONE）**！北极星 6/6 核心验收标准全部达成，6 套全周期组会与终期汇报 PPTX 均通过 `audit_pptx_quality.py` `0/0/0` 审计。
+- **本地与服务器同步状态**：100% 一致同步（核心代码 `abrefine_rna/`、冻结清单 `data_manifests/`、轻量汇总与论文图组 `reports/phase{0..5}/`、`SERVER.md`、`RNA_ABREFINE_PLAN.md` 均已双端对齐，Git 推送 `main master`）。
+- **远端运行中任务**：无（全部任务已干净结束）。
 - **锁定主模型 Checkpoint（远端绝对路径）**：
   - **主模型（纯 3D 几何 EquiformerV2, 2.15M, EP 06）**：`/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/best_ost.pt`
   - **长链物理弛豫扩增对照（EP 04）**：`/storage9920/home/tinghao.xia/abrefine_rna_runs/phase4_r1_6A_geom_aug/best_ost.pt`
   - **其余消融与骨干对照**：`~/abrefine_rna_runs/phase3_r1_6A_{rb08_dist4,rnafm_only,torchmd}/best_ost.pt`
-- **异常终止原因与报错摘录**：无报错；`build_phase4_aug_decoys.py` 初期 `ATOM_ID_TO_NAME` 导入问题已即时修复并顺利产出 120 条长链 OpenMM decoy。
-- **已排除假设 / 踩坑记录**：
-  - **突破性物理审计发现 1（V1 `Shift τ=0.8` 过冲）**：解耦模长 4:1 惩罚强迫输出 `2.44–3.08 Å` 步幅导致 `<2 Å` 退化 `+0.87~1.01 Å`；改用耦合 `huber_vec` + 15 Å SE(3) 不变局部距离损失彻底根治；
-  - **突破性物理审计发现 2（V2 `RB` 41× 梯度压制 + 假非键角 `C4'-C1'-N`）**：移除假角 6 并升级为 Flat-Bottom $C^1$ 二次护栏（`0.025 Å / 0.05 cos / 0.05 Å / 2.40 Å`）后，干净输入上 `6*angle` 骤降 **54×**，畸变惩罚达 **83×**；
-  - **突破性消融发现 3（Phase 3.5 逐原子 pLDDT 门控剪切共价键）**：逐原子硬乘衰减导致相邻共价原子位移断裂（`Viol 2/5/2, lDDT 0.5583`），20% 近天然增强优雅解决 `<2 Å` 保护；
-  - **突破性消融发现 4（Phase 3.3 纯 3D 几何胜出）**：去掉 640-d RNA-FM 与预测器专属 pLDDT 既消除小样本过拟合，又赋予模型零预处理直接精修任意预测器原始 mmCIF（含 FoldBench 6/6 OOD 靶标 100% 胜出）的跨预测器通用性；
-  - **突破性推理发现 5（Phase 4.1 阻尼 2-step 帕累托突破）**：`[1.0, 0.5]` 阻尼二步迭代消除全步长 `[1.0, 1.0]` 二次过冲，在 `0.35 s/RNA`（提速 10×）内纯神经即超越完整 OpenMM OL3 力场驰豫。
-- **下一步立即执行动作**：
-  1. 提交并推送 Phase 4 完整代码、图表与 `PPT/Phase4_20261215_组会汇报.pptx`；
-  2. 补齐 `test_frozen (67)` Stem vs Loop 分层统计，制作 Phase 5 论文级 4 张 300-DPI 主图与 `PPT/Phase5_20261215_最终总结汇报.pptx`（0/0/0 审计）；
-  3. 更新 `SERVER.md` 与 `RNA_ABREFINE_PLAN.md` 最终全量台账、双端同步、最终提交推送并复核 GPU `1, 2, 6, 7` 清零收官。
+- **全周期核心发现归档**：
+  1. **Phase 0（立体化学崩塌诊断）**：历史模型 OST lDDT 暴跌 88.8–91.4% 源于数百个共价键/键角/冲突违例。
+  2. **Phase 2（双第一性原理破案）**：耦合 `huber_vec` + 15 Å SE(3) 不变 `RNALocalDistanceLoss` 根治 `Shift(τ=0.8)` 过冲；移除假非键角 `C4'-C1'-N` 并升级为 $C^1$ 光滑 Flat-Bottom 物理护栏将假梯度降 54×、畸变惩罚升 83×。
+  3. **Phase 3（五大受控消融）**：锁定全原子 R1 + $l=2$ EquiformerV2 + 纯 3D 几何（去 RNA-FM/pLDDT）+ 20% 近天然增强（替代会剪切共价键的逐原子门控）。
+  4. **Phase 4（阻尼多步帕累托突破）**：`[1.0, 0.5]` 阻尼 2-step 迭代在 `0.35 s/RNA`（提速 10×）内纯神经超越 OpenMM OL3。
+  5. **Phase 5（冻结终审与机理验证）**：`test_frozen (67)` 达 `0.6863` 纯神经 / `0.6899` +OpenMM（头对头击败力场 `p=9.8e-4`）；`foldbench_15 (15/15)` 达 `0.6287`（头对头击败力场 `p=0.022`）且 6/6 OOD 100% 胜出；Loop 环区改善达力场 2.3×。
+- **下一步建议**：可直接基于 `reports/phase5/figures/`、`reports/phase5/case_studies/`（PyMOL 3D 渲染）与 `PPT/Phase5_20261215_最终总结汇报.pptx` 撰写投稿论文并拓展至多链 RNA / 复合物精修。

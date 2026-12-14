@@ -1,0 +1,162 @@
+{
+  "n_targets": 36,
+  "stem_frac_mean": 0.754632588102237,
+  "models": {
+    "input": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3437,
+        "delta_rmsd": 0.0,
+        "wilcoxon_p": 1.0,
+        "improved": 0
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.793,
+        "delta_rmsd": 0.0,
+        "wilcoxon_p": 1.0,
+        "improved": 0
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.8407,
+        "delta_rmsd": 0.0,
+        "wilcoxon_p": 1.0,
+        "improved": 0
+      }
+    },
+    "raw_openmm": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3335,
+        "delta_rmsd": -0.0102,
+        "wilcoxon_p": 0.0002141713031341431,
+        "improved": 27
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.7893,
+        "delta_rmsd": -0.0037,
+        "wilcoxon_p": 0.0075896370375709635,
+        "improved": 23
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.8198,
+        "delta_rmsd": -0.0209,
+        "wilcoxon_p": 0.004602809493258879,
+        "improved": 27
+      }
+    },
+    "abrefine_1step": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3261,
+        "delta_rmsd": -0.0176,
+        "wilcoxon_p": 0.005119445180753246,
+        "improved": 27
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.7874,
+        "delta_rmsd": -0.0056,
+        "wilcoxon_p": 0.12272018878138624,
+        "improved": 24
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.8004,
+        "delta_rmsd": -0.0403,
+        "wilcoxon_p": 0.0009291919996030629,
+        "improved": 27
+      }
+    },
+    "abrefine_2step": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3242,
+        "delta_rmsd": -0.0194,
+        "wilcoxon_p": 0.011520184751134366,
+        "improved": 26
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.7881,
+        "delta_rmsd": -0.005,
+        "wilcoxon_p": 0.2030111110652797,
+        "improved": 24
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.7932,
+        "delta_rmsd": -0.0475,
+        "wilcoxon_p": 0.0011994246451649815,
+        "improved": 27
+      }
+    },
+    "abrefine_1step_openmm": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3262,
+        "delta_rmsd": -0.0175,
+        "wilcoxon_p": 0.0070093794201966375,
+        "improved": 25
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.7878,
+        "delta_rmsd": -0.0052,
+        "wilcoxon_p": 0.13898503431119025,
+        "improved": 23
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.8005,
+        "delta_rmsd": -0.0402,
+        "wilcoxon_p": 0.0013592800532933325,
+        "improved": 27
+      }
+    },
+    "abrefine_aug_2step_openmm": {
+      "all": {
+        "n": 36,
+        "in_mean": 9.3437,
+        "out_mean": 9.3298,
+        "delta_rmsd": -0.0139,
+        "wilcoxon_p": 0.03209542465629056,
+        "improved": 26
+      },
+      "stem": {
+        "n": 36,
+        "in_mean": 8.793,
+        "out_mean": 8.791,
+        "delta_rmsd": -0.002,
+        "wilcoxon_p": 0.30002931610215455,
+        "improved": 23
+      },
+      "loop": {
+        "n": 36,
+        "in_mean": 10.8407,
+        "out_mean": 10.804,
+        "delta_rmsd": -0.0367,
+        "wilcoxon_p": 0.0005099171248730272,
+        "improved": 26
+      }
+    }
+  }
+}

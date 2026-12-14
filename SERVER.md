@@ -1,26 +1,43 @@
 # ~/abrefine_rna（新版模块化核心代码包，与本地强一致同步）
 ~/abrefine_rna/constants.py            RNA 原子词表与化学刚体分组常量
-~/abrefine_rna/geometry/               向量化 FP32 批 Kabsch 与局部刚体 Frame 碱基重建
-~/abrefine_rna/models/                 ABRefineRNAModel (EquiformerV2) 与 EMA 管理器
-~/abrefine_rna/losses/                 Shift Loss 与 RNA-RB Loss（Phase 1 起持续完善）
-~/abrefine_rna/evaluation/             一键六指标统一评测脚本 evaluate_suite.py
-~/abrefine_rna/scripts/                官方切分构建、训练、评测与提速 Profiling 脚本
-~/abrefine_rna/tests/                  核心单元测试（SE(3) 等变、FP32 稳定性、批 SVD 梯度）
+~/abrefine_rna/geometry/               向量化 FP32 批 Kabsch、共识刚体模板与局部 Frame 碱基重建
+~/abrefine_rna/models/                 ABRefineRNAModel (l=2 EquiformerV2, 2.15M)、TorchMDNetRNAModel (l=1 对照, 2.03M) 与 EMA 管理器
+~/abrefine_rna/losses/                 Huber/Shift Loss、C¹ 平底物理护栏 RNA-RB Loss、SE(3) 不变 15 Å RNALocalDistanceLoss
+~/abrefine_rna/evaluation/             一键六指标统一评测脚本 evaluate_suite.py（OpenStructure 2.8.0 双口径 + Wilcoxon + Bootstrap CI）
+~/abrefine_rna/scripts/                train_abrefine.py、infer_iterative.py、infer_raw_cif.py、openmm_short_relax.py、build_phase4_aug_decoys.py 等
+~/abrefine_rna/tests/                  6 项核心单元测试（SE(3) 等变、FP32 稳定性、批 SVD、LocalDist 不变性、平底护栏梯度）
 
-# ~/data_manifests（冻结官方数据切分清单，与本地强一致同步）
-~/data_manifests/val_clean.tsv             69 条严格无同源泄漏主验证集（Phase 1-4 唯一调参基准）
-~/data_manifests/val_overlap.tsv           34 条与 train 同源重叠验证集（仅作辅助观察）
-~/data_manifests/test_frozen.tsv           67 条冻结独立测试集（含 9 条 FoldBench 单链，锁死至 Phase 5）
-~/data_manifests/foldbench_15.tsv          15 条 FoldBench monomer RNA 外部基准清单
-~/data_manifests/split_audit_summary.json  全序列同源性审计汇总
+# ~/data_manifests（冻结官方数据切分与索引清单，与本地强一致同步）
+~/data_manifests/val_clean.tsv                 69 条严格无同源泄漏主验证集（Phase 1-4 唯一调参基准）
+~/data_manifests/val_overlap.tsv               34 条与 train 同源重叠验证集（仅作辅助观察）
+~/data_manifests/test_frozen.tsv               67 条冻结独立测试集（含 9 条 FoldBench 单链，Phase 5 一次性终审）
+~/data_manifests/foldbench_15.tsv              15 条 FoldBench monomer RNA 外部跨预测器基准（含 6 条完全未见 OOD）
+~/data_manifests/split_audit_summary.json      全序列同源性审计汇总
+~/data_manifests/train_pt_index.json           758 条训练 PDB / 151,220 个多尺度 decoy 快速索引（Phase 1）
+~/data_manifests/train_pt_index_phase4_aug.json 训练集内 40 条最长 RNA (174–704 nt) × 3 = 120 条 OpenMM 物理弛豫长链扩增索引（Phase 4）
 
-# ~/reports（轻量化实验汇总表与图表，与本地强一致同步）
-~/reports/phase0/                          Phase 0 双口径诊断与基线六指标汇总表（ost_cache 仅留远端）
+# ~/abrefine_rna_runs（仅留远端的完整训练权重、推理结构与终审产物）
+~/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/best_ost.pt  【唯一锁定主模型】纯 3D 几何 EquiformerV2 (2.15M, EP 06, OST 早停锁定)
+~/abrefine_rna_runs/phase4_r1_6A_geom_aug/best_ost.pt        【长链扩增对照】基于 120 条长链 OpenMM Decoy 热启微调 (EP 04)
+~/abrefine_rna_runs/phase3_r1_6A_rb08_dist4/best_ost.pt      Phase 3 消融代表权重（含 pLDDT，rb08+dist4）
+~/abrefine_rna_runs/phase3_r1_6A_rnafm_only/best_ost.pt      Phase 3 特征消融权重（+RNA-FM）
+~/abrefine_rna_runs/phase3_r1_6A_torchmd/best_ost.pt         Phase 3.4 骨干对照权重（l=1 TorchMD-Net, 2.03M）
+~/abrefine_rna_runs/phase4_aug_decoys/                       40 条最长训练 RNA 的 120 个 OpenMM 弛豫与平滑扰动 decoy (.pt)
+~/abrefine_rna_runs/phase5_test_frozen/                      Phase 5 test_frozen (67) 全部 12 组模型精修输出结构 (.cif)
+~/abrefine_rna_runs/phase5_foldbench_15/                     Phase 5 foldbench_15 (15/15) 零预处理直接 mmCIF 精修结构 (.cif)
+
+# ~/reports（轻量化实验汇总表、分层统计与 300-DPI 图表，与本地强一致同步；ost_cache 仅留远端）
+~/reports/phase0/                          Phase 0 双口径诊断与基线六指标汇总表
+~/reports/phase1/                          Phase 1 刚体模板、11.8× 提速 Profiling 与 Gate 1 冒烟验证
+~/reports/phase2/                          Phase 2 R1 vs R2 vs R3 范式对决、Flat-Bottom 审计与图表
+~/reports/phase3/                          Phase 3 五大单因素受控消融汇总表与图表
+~/reports/phase4/                          Phase 4 阻尼多步迭代、长链扩增与验证集冠军锁定汇总表与图表
+~/reports/phase5/                          Phase 5 冻结终测（test_frozen 67 / clean65 / foldbench_15）、Stem vs Loop 分层与 5 组 Case Study CIF
 
 # ~/Code_Flow_matching/evaluation/phase0_stereo_diagnosis（仅留远端的大体积 OST JSON 原始诊断目录）
 ~/Code_Flow_matching/evaluation/phase0_stereo_diagnosis/ost_no_stereo  510 组 OST --lddt-no-stereochecks 原始 JSON
 
-# ~/miniconda3（核心 Conda 环境台账 — 2026-12-14 核验）
+# ~/miniconda3（核心 Conda 环境台账 — 2026-12-15 核验）
 ~/miniconda3/envs/protenix-1.0.5  主训练与推理环境（PyTorch 2.7.1+cu126 + PyG + e3nn + gemmi + lightning）
 ~/miniconda3/envs/foldbench       官方四指标与立体化学评测环境（OpenStructure 2.8.0 `ost`）
 ~/miniconda3/envs/openmm_rna_ol3  RNA 物理松弛与 MD 扩增环境（OpenMM + Amber OL3）
@@ -40,34 +57,6 @@
 ~/Code/RNA_FM_pipeline 用RNA-FM生成残基embedding的脚本代码
 
 ~/Code/Split_RNA_dataset 划分数据集的脚本代码
-
-# ~/abrefine_rna（新版模块化核心代码包，与本地强一致同步）
-~/abrefine_rna/constants.py            RNA 原子词表与化学刚体分组常量
-~/abrefine_rna/geometry/               向量化 FP32 批 Kabsch 与局部刚体 Frame 碱基重建
-~/abrefine_rna/models/                 ABRefineRNAModel (EquiformerV2) 与 EMA 管理器
-~/abrefine_rna/losses/                 Shift Loss 与 RNA-RB Loss（Phase 1 起持续完善）
-~/abrefine_rna/evaluation/             一键六指标统一评测脚本 evaluate_suite.py
-~/abrefine_rna/scripts/                官方切分构建、训练、评测与提速 Profiling 脚本
-~/abrefine_rna/tests/                  核心单元测试（SE(3) 等变、FP32 稳定性、批 SVD 梯度）
-
-# ~/data_manifests（冻结官方数据切分清单，与本地强一致同步）
-~/data_manifests/val_clean.tsv             69 条严格无同源泄漏主验证集（Phase 1-4 唯一调参基准）
-~/data_manifests/val_overlap.tsv           34 条与 train 同源重叠验证集（仅作辅助观察）
-~/data_manifests/test_frozen.tsv           67 条冻结独立测试集（含 9 条 FoldBench 单链，锁死至 Phase 5）
-~/data_manifests/foldbench_15.tsv          15 条 FoldBench monomer RNA 外部基准清单
-~/data_manifests/split_audit_summary.json  全序列同源性审计汇总
-
-# ~/reports（轻量化实验汇总表与图表，与本地强一致同步）
-~/reports/phase0/                          Phase 0 双口径诊断与基线六指标汇总表（ost_cache 仅留远端）
-
-# ~/Code_Flow_matching/evaluation/phase0_stereo_diagnosis（仅留远端的大体积 OST JSON 原始诊断目录）
-~/Code_Flow_matching/evaluation/phase0_stereo_diagnosis/ost_no_stereo  510 组 OST --lddt-no-stereochecks 原始 JSON
-
-# ~/miniconda3（核心 Conda 环境台账 — 2026-12-14 核验）
-~/miniconda3/envs/protenix-1.0.5  主训练与推理环境（PyTorch 2.7.1+cu126 + PyG + e3nn + gemmi + lightning）
-~/miniconda3/envs/foldbench       官方四指标与立体化学评测环境（OpenStructure 2.8.0 `ost`）
-~/miniconda3/envs/openmm_rna_ol3  RNA 物理松弛与 MD 扩增环境（OpenMM + Amber OL3）
-~/miniconda3/envs/dynarna         轻量分析环境（PyTorch + Biopython）
 
 # ~/Code_Flow_matching
 模型以及跑的wandb、log所在地
