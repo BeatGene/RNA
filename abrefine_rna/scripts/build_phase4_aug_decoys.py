@@ -124,7 +124,8 @@ def main() -> None:
     print(f"Selected {len(selected)}/{len(long_pdbs)} long train PDBs (len {selected[-1]['length']}..{selected[0]['length']} nt)", flush=True)
 
     args.out_pt_dir.mkdir(parents=True, exist_ok=True)
-    from abrefine_rna.constants import ATOM_ID_TO_NAME
+    from abrefine_rna.constants import ATOM_NAME_TO_ID
+    ATOM_ID_TO_NAME = {v: k for k, v in ATOM_NAME_TO_ID.items()}
 
     with tempfile.TemporaryDirectory(prefix="p4_aug_") as tmp:
         tmp_in = Path(tmp) / "in_cifs"
