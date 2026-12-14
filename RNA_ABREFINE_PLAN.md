@@ -238,8 +238,8 @@ flowchart TD
 | Phase | 阶段名称 | 当前状态 | 关键产出路径 | 组会 PPT（`ppt-make`） | 通过标准（Gate）结论 |
 |---|---|---|---|---|---|
 | **Phase 0** | 基线体检、仓库重构、防泄漏切分与一键评测底座 | `DONE` | `data_manifests/`, `abrefine_rna/`, `reports/phase0/` | `PPT/Phase0_20261214_组会汇报.pptx` (audit 0/0/0) | **PASS**：双口径证 88%–91.4% 源于立体化学过滤；冻结 `val_clean(69)`/`test_frozen(67)`；一键评测落地；6 项单测全绿 |
-| **Phase 1** | ABRefine 核心模块（Shift + RNA-RB）、训练提速与冒烟过拟合 | `IN_PROGRESS` | — | 待生成 | 即将启动 |
-| **Phase 2** | 分子表示范式对决（R1 全原子 vs R2 骨架+刚体碱基 vs R3 轻量松弛） | `PENDING` | — | 待生成 | 待启动 |
+| **Phase 1** | ABRefine 核心模块（Shift + RNA-RB）、训练提速与冒烟过拟合 | `DONE` | `abrefine_rna/{losses,data,templates}/`, `reports/phase1/` | `PPT/Phase1_20261214_组会汇报.pptx` (audit 0/0/0) | **PASS**：11.8× 提速（0.8→9.4 samp/s）；8 样本（含 418/388 nt）C3′ RMSD −69.9%、OST 默认 lDDT `0.6814→0.8556`、违例 `0/0/0`、0 NaN |
+| **Phase 2** | 分子表示范式对决（R1 全原子 vs R2 骨架+刚体碱基 vs R3 轻量松弛） | `IN_PROGRESS` | — | 待生成 | 即将并行启动 GPU 1 / 6 / 7 |
 | **Phase 3** | 单因素受控消融与 RNA 特性增强 | `PENDING` | — | 待生成 | 待启动 |
 | **Phase 4** | 长链数据扩增、物理松弛与迭代/多步精化 | `PENDING` | — | 待生成 | 待启动 |
 | **Phase 5** | 独立终测、外部基线对比与论文资产交付 | `PENDING` | — | 待生成 | 待启动 |
@@ -255,19 +255,16 @@ flowchart TD
 | `Legacy-AB-e06` | ABRefine 全原子 + 纯 L2（无 RB/Shift） | `test_frozen (67)` | 0.0216 | 0.6270 | 0.4200 | 0.4886 | 11.0989 | 11.1068 | 258 / 496 / 212 | +0.466 | 较慢 | 89.9% 立体化学掉分 |
 
 ### 6.3 断点续跑与容灾状态快照（任何休眠 / 终止 / 交接前必须更新）
-- **最后更新时间**：2026-12-14 19:52 (+08:00)
-- **当前所处阶段**：Phase 0 全部 Gate 已通过，即将提交推送并进入 Phase 1
-- **本地与服务器同步状态**：`abrefine_rna/`、`data_manifests/`、`reports/phase0/`、`AGENT.md`、`SERVER.md`、`RNA_ABREFINE_PLAN.md` 双端同步完成
-- **远端运行中任务（PID / GPU / 命令 / 日志）**：无
-- **最新可用 Checkpoint（远端绝对路径）**：历史基线位于 `~/Code_Flow_matching/checkpoints/{rna_refinement_v3_residual_mobility,rna_abrefine_baseline}`
+- **最后更新时间**：2026-12-14 21:20 (+08:00)
+- **当前所处阶段**：Phase 1 全部 Gate 1 验收通过（`GATE1=True`），提交推送后即刻并行启动 Phase 2（R1 vs R2 vs R3 全量对决）
+- **本地与服务器同步状态**：`abrefine_rna/`、`reports/phase1/`、`RNA_ABREFINE_PLAN.md`、`SERVER.md` 双端一致
+- **远端运行中任务（PID / GPU / 命令 / 日志）**：待 Phase 2 启动后立即 Write-Ahead 写入
+- **最新可用 Checkpoint（远端绝对路径）**：历史基线位于 `~/Code_Flow_matching/checkpoints/`；Phase 2 新权重将写入 `~/abrefine_rna_runs/phase2_*`
 - **异常终止原因与报错摘录**：无
 - **已排除假设 / 踩坑记录**：
-  - 实测确证：`protenix-1.0.5`（而非 `dynarna`）才是服务器上含 PyTorch 2.7.1+cu126、PyG、e3nn、gemmi、lightning 的主训练环境；
-  - 实测确证：`val` 存在 **34/103（33.0%）** 与 `train` 同源重叠（21 条 100% 相同 + 13 条 82%–99% 同源），清洗后的 `val_clean`（69 条，输入 C3′ RMSD 11.25 Å）与 `test_frozen`（67 条，11.30 Å）难度高度一致；
-  - 实测确证：88.0%–91.4% 的 lDDT 崩溃来自 OST 立体化学过滤（93.4% 键长违例位于单残基内碱基/磷酸/核糖刚体，70.5% 碰撞为残基内碰撞）；
-  - 安全整改：已删除根目录明文密钥 `wb.txt`，后续建议用户在 W&B 后台轮换该 API Key。
+  - Phase 1 冒烟三轮迭代证明：R2 重建中 `OP1/OP2` 必须采用跨残基四面体帧 `(P, O5', O3'(i-1))` 而非 `(P, O5', C5')`（直接将 48.5 碰撞压至 0.0）；且必须在可微全原子重建坐标 `pos_all_ref` 上直接施加全原子键长/键角/碰撞梯度 + 前 25% 步数课程升权，才能根治 `O4'-C1'`/`C2'-C1'` 核糖残余违例并实现 `0/0/0` 全零违例 + `lDDT 0.8556`；
+  - 键长/键角损失叠加 Top-5% 最差违例尾部惩罚可彻底解决均值稀释问题；
+  - 10-step 实测证实：R2（`12 Å, k=20~24, g=10~12`）较旧 R1（`6 Å, k=64, g=14`）提速 **9.0–11.8×**，全向量化 `Shift + RNA-RB Loss` 仅耗时 `9.0–15.8 ms`。
 - **下一步立即执行动作**：
-  1. 提交并推送 Phase 0 全部成果至 `main/master`；
-  2. 进入 Phase 1.1：基于 OpenStructure CCD 几何标准构建 A/U/G/C 理想刚体模板库与全向量化 `rna_rb_loss`（核糖环 + 磷酸骨架 + 碱基环 + 跨残基 `O3'-P` 键长/键角 + clash）；
-  3. Phase 1.2：忠实实现 ABRefine Shift Loss（Asymmetric Huber $\delta=0.5$ + Quantile $\tau=0.8$ + 门控 Angle Loss + 柔性权重 $W_i$）；
-  4. Phase 1.3–1.4：搭建 `Data_PT_V2` 高吞吐长度分桶 DataLoader，在 `dubhe` 空闲 H20 GPU 上执行 10-step Profiling 与 8 样本（含 `>200 nt` 长链）过拟合冒烟验证，冲刺 Gate 1（C3′ RMSD 降幅 >50%，OST 默认 lDDT >0.85）。
+  1. 提交并推送 Phase 1 成果至 `main/master`；
+  2. Phase 2 并行启动：GPU 1 启动 `R2` 全量训练（15 epochs，`12 Å, k=24, g=12`，每 5 epoch 自动 OST 评测 `val_clean`），GPU 6 启动 `R1` 全量对照，GPU 7 先跑 `Raw-Protenix + OpenMM OL3`（R3 纯物理松弛基线）并在 R1/R2 产出最佳权重后叠加 `Model + ShortRelax` 严控对照。
