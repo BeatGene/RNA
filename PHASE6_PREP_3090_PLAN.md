@@ -4,7 +4,7 @@
 > **配套规范**：执行前请阅读 [AGENT.md](file:///Users/fudanxth/Learning/Laboratory/Admis/graduate_first/RNA/AGENT.md) 与 [SERVER.md](file:///Users/fudanxth/Learning/Laboratory/Admis/graduate_first/RNA/SERVER.md)。  
 > **硬性纪律**：
 > 1. **GPU 红线**：在 `rtx3090` 上**最多同时占用 3–4 张 RTX 3090**（至少留 2 张 0% 空卡给实验室其他人）；
-> 2. **磁盘红线**：所有远端文件统一放 `/root/RNA` 与 `/root/work`，**严禁写入已满的 `/remote-home`**；
+> 2. **持久化存储路径**：所有远端文件统一存放在持久化用户目录 `/remote-home/tinghaoxia/True_XiaTinghao/{RNA,work,wheels}`（GPFS 盘可用 ~1.5 TB，容器重启不丢失；不留存于易失的 `/root`）；
 > 3. **防泄漏红线**：`test_frozen (67)` 的 `.cif` 仅用于外部基线（如 QRNAS / INF 基线）只读建档，**严禁用于任何小样本过拟合、超参调试或 QA 规则拟合**（冒烟与开发统一仅用 `val_clean` 子集！）；
 > 4. **长时自治纪律**：严格遵守 10% 额度软休眠续跑、Write-Ahead 断点记录、清理临时文件、每阶段清晰提交推送，并在全部达标后调用 `ppt-make` skill 生成阶段汇报 PPT。
 
@@ -15,13 +15,13 @@
 
 1. **离线 wheel 准备与安装**：
    - 在本机 Mac 为 Linux x86_64 + Python 3.10 下载 `abrefine_rna` 缺失的轻量依赖：`e3nn`（含 `opt_einsum_fx`、`sympy`、`mpmath`）、`biopython`、`pandas`、`pytest`（注意不要覆盖 `rtx3090` 已装好的 CUDA 版 `torch 2.2.1`！安装时使用 `--no-deps` 或先剔除 `torch*` wheel）。
-   - `scp` 至 `rtx3090:/root/wheels/` 后执行 `/opt/conda_pt2/bin/pip install --no-index --find-links /root/wheels ...`。
+   - 传至 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/wheels/` 后执行 `/opt/conda_pt2/bin/pip install --no-index --find-links /remote-home/tinghaoxia/True_XiaTinghao/wheels ...`。
 2. **代码与本地真实 `.cif` 同步**：
-   - 将仓库代码、配置、`data_manifests/` 同步至 `rtx3090:/root/RNA`；
-   - 将本机 `Code_Flow_matching/evaluation/rank1_foldbench_v3e49_abe06_20261210_155348/structures/{val,test}`（共 170 PDB / 850 `.cif`）同步至 `rtx3090:/root/work/local_cifs/`；
+   - 将仓库代码、配置、`data_manifests/` 同步至 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/RNA`；
+   - 将本机 `Code_Flow_matching/evaluation/rank1_foldbench_v3e49_abe06_20261210_155348/structures/{val,test}`（共 170 PDB / 850 `.cif`）同步至 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs/`；
    - 在 `rtx3090` 单张卡上跑通已有 `abrefine_rna/tests/` 全部 6 项单元测试，验证 CUDA + EquiformerV2 前/反向正常无报错。
 
-- **Gate 6.0**：`rtx3090` 上 `pytest abrefine_rna/tests/` 全绿，且确认 `/root/RNA` 与本地代码 100% 同步、占卡数 ≤ 1。
+- **Gate 6.0**：`rtx3090` 上 `pytest abrefine_rna/tests/` 全绿，且确认 `/remote-home/tinghaoxia/True_XiaTinghao/RNA` 与本地代码 100% 同步、占卡数 ≤ 1。
 
 ---
 
@@ -90,7 +90,7 @@
 ---
 
 ## Step 6.5：成果汇总、阶段组会 PPT 与 Git 归档
-1. 清理 `rtx3090` 与本地全部临时文件，确认 `rtx3090` 所有 GPU 占用归零（`0 MiB / 0%`），确保本地与 `rtx3090:/root/RNA` 代码一致。
+1. 清理 `rtx3090` 与本地全部临时文件，确认 `rtx3090` 所有 GPU 占用归零（`0 MiB / 0%`），确保本地与 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/RNA` 代码一致。
 2. 读取并严格遵循 `ppt-make` skill（`/Users/fudanxth/.gemini/config/skills/ppt-make/SKILL.md`），生成中文阶段汇报 **`PPT/Phase6Prep_{YYYYMMDD}_空窗期架构与工具链进展.pptx`** 并完成版面审计（`0/0/0`）。
 3. 更新下方第 6 节进度台账，按主题清晰提交并推送至 `main/master`。
 
@@ -101,7 +101,7 @@
 ### 阶段总览
 | Step | 任务名称 | 状态 | 关键产出 | Gate 结论 |
 |---|---|---|---|---|
-| **Step 6.0** | `rtx3090` 离线装包、同步 850 `.cif` 与基线单测 | `DONE` | `/root/wheels` (11 whl)、`/root/RNA`、`/root/work/local_cifs` (850 cif)、纯 PyTorch 半径图回退 | **PASS**（`pytest` 全绿，单卡 CUDA 正常） |
+| **Step 6.0** | `rtx3090` 离线装包、同步 850 `.cif` 与基线单测 | `DONE` | `/remote-home/tinghaoxia/True_XiaTinghao/{wheels,RNA,work/local_cifs}`（2026-12-16 已整体迁移至持久化目录）、纯 PyTorch 半径图回退 | **PASS**（`pytest` 全绿，单卡 CUDA 正常） |
 | **Step 6.1** | N4：PDB CCD / CCP4 标准刚体模板重构与误差审计 | `DONE` | `rna_ccd_templates.json`、`build_ccd_templates.py`、`reports/phase6_prep/ccd_vs_empirical_template_audit.{tsv,json}` 与 300-DPI 图 | **PASS**（碱基/磷酸偏差 `0.0070–0.0127 Å < 0.025 Å`，170 native 上碱基与磷酸天然残差全面更低） |
 | **Step 6.2** | N5/N6/N8/N1 核心模块开发 + 3–4 张 3090 并行冒烟与 Profiling | `DONE` | `cif_loader.py`、`hierarchical_equiformer.py`、`base_interaction_loss.py`、`ot_cfm.py`、`qa_gate.py`、`smoke_phase6_3090.py` 与 300-DPI 图 | **PASS**（SE(3) `<1e-5`；8 样本 `val_clean` 过拟合 N5 `-63.1%`/RB `0.087`、N6 `-75.4%`/RB `0.066`、N8 `-56.2%`/RB `0.336`，VRAM `<=11.4 GiB`，0 NaN；N1 QA AUROC `0.9773` / Legacy-AB `0.9928`） |
 | **Step 6.3** | N2 自包含 INF 评测器 + N3 QRNAS 外部基线预跑 | `DONE` | `rna_interactions.py`、`run_qrnas_baseline.py`、`test_frozen_inf_baseline.tsv`、`qrnas_test_frozen_runtime.tsv` 与 300-DPI 图 | **PASS**（INF 单测全绿；`test_frozen (67)` 4 模型 INF 产出；QRNAS 均值 `240.5 s/RNA`、中位 clash -82% 但 C3' RMSD 0 改善） |
@@ -109,9 +109,9 @@
 | **Step 6.5** | 阶段组会 PPT（`ppt-make`）+ 清理 GPU + Git 归档 | `DONE` | `PPT/Phase6Prep_20261215_空窗期架构与工具链进展.pptx`、`reports/phase6_prep/ppt_qa_report.md` | **PASS**（6 卡 3090 占卡 `0 MiB / 0%`，临时文件清空，PPTX 10 页 `0/0/0` 审计通过，Git 已推送） |
 
 ### 断点快照（任何休眠 / 终止前必须更新）
-- **最后更新时间**：2026-12-15 19:35
-- **当前所处阶段**：**Phase 6 Prep（Step 6.0 – Step 6.5）已全部圆满收官**
-- **当前活动节点**：`rtx3090`（`root@10.176.26.91 -p 8`，全部 6 张 RTX 3090 已归零 `0 MiB / 0%`，本地与 `/root/RNA` 代码 100% 同步）
+- **最后更新时间**：2026-12-16 00:55
+- **当前所处阶段**：**Phase 6 Prep（Step 6.0 – Step 6.5）已全部圆满收官，且 `rtx3090` 全部文件已迁移至持久化目录 `/remote-home/tinghaoxia/True_XiaTinghao/`**
+- **当前活动节点**：`rtx3090`（`root@10.176.26.91 -p 8`，全部 6 张 RTX 3090 已归零 `0 MiB / 0%`，本地与 `/remote-home/tinghaoxia/True_XiaTinghao/RNA` 代码 100% 同步）
 - **远端运行中任务**：无
 - **关键工程排雷记录**：
   1. 解决无 `torch_cluster` 环境的离线兼容性：在 `abrefine_rna/data/dataset.py` 加入纯 PyTorch GPU/CPU 分块半径图回退；

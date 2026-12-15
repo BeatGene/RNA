@@ -234,9 +234,9 @@ def _run_one_qrnas(task: Tuple[str, int, str, str, str, int, int]) -> Dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run compiled QRNAS baseline in parallel on CPU.")
     parser.add_argument("--manifest", type=Path, default=Path("data_manifests/test_frozen.tsv"))
-    parser.add_argument("--structures-dir", type=Path, default=Path("/root/work/local_cifs/test"))
-    parser.add_argument("--qrnas-dir", type=Path, default=Path("/root/work/QRNAS-master"))
-    parser.add_argument("--out-dir", type=Path, default=Path("/root/work/runs/qrnas_test_frozen"))
+    parser.add_argument("--structures-dir", type=Path, default=Path("/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs/test"))
+    parser.add_argument("--qrnas-dir", type=Path, default=Path("/remote-home/tinghaoxia/True_XiaTinghao/work/QRNAS-master"))
+    parser.add_argument("--out-dir", type=Path, default=Path("/remote-home/tinghaoxia/True_XiaTinghao/work/runs/qrnas_test_frozen"))
     parser.add_argument("--report-dir", type=Path, default=Path("reports/phase6_prep"))
     parser.add_argument("--nsteps", type=int, default=1000)
     parser.add_argument("--timeout", type=int, default=300)

@@ -141,14 +141,14 @@
 # 备选 / 空窗期计算节点：`rtx3090`（`root@10.176.26.91 -p 8`）
 
 - **状态说明**：当主节点 `dubhe`（H20）暂时不可达时使用；本机 `~/.ssh/config` 已配置免密别名 `Host rtx3090`（使用 `~/.ssh/id_rsa` 直连，无需 ControlMaster 输密码）。
-- **硬件规格**：64 核 CPU / 220 GiB 内存（可用 ~179 GiB）/ **6 × NVIDIA GeForce RTX 3090（每卡 24 GiB）** / 容器根分区 `/` 剩余 **4.6 TB**（注意 `/remote-home/tinghaoxia` 所在 GPFS 盘已满 100%，**严禁往 `/remote-home` 写大数据，统一使用 `/root/RNA` 与 `/root/work`**）。
+- **硬件规格**：64 核 CPU / 220 GiB 内存（可用 ~179 GiB）/ **6 × NVIDIA GeForce RTX 3090（每卡 24 GiB）** / 持久化用户目录 `/remote-home/tinghaoxia/True_XiaTinghao`（GPFS 盘可用 ~1.5 TB，容器重启不丢失；容器根分区 `/` 剩余 4.6 TB 仅作临时缓存，**所有相关文件统一存放在 `/remote-home/tinghaoxia/True_XiaTinghao/` 下**）。
 - **GPU 使用硬性红线**：**最多同时占用 3–4 张 RTX 3090**（至少保留 2 张空卡给实验室其他人），严格通过 `CUDA_VISIBLE_DEVICES` 显式绑定，并在单卡 24 GiB 下调小 `max_atoms_per_batch`（4000–5000）配合梯度累积或 `checkpoint_blocks=true`。
 - **Python 环境与无外网约束**：
   - 预装环境：`/opt/conda_pt2`（Python 3.10 + **PyTorch 2.2.1 + CUDA 可用** + `numpy 1.26.3` + `scipy 1.15.3` + `yaml 6.0.1` + `matplotlib 3.10.9`）；
-  - 节点直连外网受限（`Errno 99`）：缺失的轻量包（`e3nn`, `biopython`, `pandas`, `pytest` 等）统一在本机 Mac 下载 Linux x86_64 / Python 3.10 wheel 后 `scp` 至 `rtx3090:/root/wheels/` 离线安装（注意不要覆盖已装的 CUDA 版 `torch 2.2.1`）。
-- **规划目录（2026-12-15 Phase 6 Prep 实测核验）**：
-  - `/root/RNA`（11 MB）：同步的项目源码（含 N4 CCD 模板、N5/N6/N8/N1 核心模块、N2 INF 评测器、`abrefine-rna` CLI、`scripts/h20_resume_kit/` 与 `reports/phase6_prep/`），已通过 15/15 单元测试
-  - `/root/wheels`（21 MB）：离线安装 wheel 缓存（11 个 py310/manylinux2014 wheel，未覆写 CUDA `torch 2.2.1`）
-  - `/root/work/local_cifs`（547 MB）：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`
-  - `/root/work/QRNAS-master`（5.0 MB）：离线编译好的官方 `QRNA` 二进制与 Amber 力场参数目录
-  - `/root/work/runs/qrnas_test_frozen`（16 MB）：`test_frozen (67)` 的 QRNAS-500 外部基线精化 `.cif`（留存待 H20 开放后一键过 OST 2.8.0 并入主表；临时过拟合目录已清空，6 张 GPU 占用 `0 MiB / 0%`）
+  - 节点直连外网受限（`Errno 99`）：缺失的轻量包（`e3nn`, `biopython`, `pandas`, `pytest` 等）统一在本机 Mac 下载 Linux x86_64 / Python 3.10 wheel 后传至 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/wheels/` 离线安装（注意不要覆盖已装的 CUDA 版 `torch 2.2.1`）。
+- **持久化目录（2026-12-16 已全部搬迁至 `/remote-home/tinghaoxia/True_XiaTinghao/` 并完成核验）**：
+  - `/remote-home/tinghaoxia/True_XiaTinghao/RNA`（11 MB）：同步的项目源码（含 N4 CCD 模板、N5/N6/N8/N1 核心模块、N2 INF 评测器、`abrefine-rna` CLI、`scripts/h20_resume_kit/` 与 `reports/phase6_prep/`），已可编辑安装并全部通过 15/15 单元测试
+  - `/remote-home/tinghaoxia/True_XiaTinghao/wheels`（21 MB）：离线安装 wheel 缓存（11 个 py310/manylinux2014 wheel，未覆写 CUDA `torch 2.2.1`）
+  - `/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs`（547 MB）：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`
+  - `/remote-home/tinghaoxia/True_XiaTinghao/work/QRNAS-master`（5.0 MB）：离线编译好的官方 `QRNA` 二进制与 Amber 力场参数目录
+  - `/remote-home/tinghaoxia/True_XiaTinghao/work/runs/qrnas_test_frozen`（16 MB）：`test_frozen (67)` 的 QRNAS-500 外部基线精化 `.cif`（留存待 H20 开放后一键过 OST 2.8.0 并入主表；原 `/root/{RNA,work,wheels}` 已清理，6 张 GPU 占用 `0 MiB / 0%`）

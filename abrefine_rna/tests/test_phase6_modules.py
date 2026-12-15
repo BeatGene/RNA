@@ -194,7 +194,7 @@ def test_n8_ot_cfm_equivariance_and_ode_samplers() -> None:
 
 def _find_sample_cif_pair():
     candidates = [
-        Path("/root/work/local_cifs/val"),
+        Path("/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs/val"),
         Path("Code_Flow_matching/evaluation/rank1_foldbench_v3e49_abe06_20261210_155348/structures/val"),
     ]
     for root in candidates:

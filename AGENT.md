@@ -63,9 +63,9 @@
 
 ### 3.3 资源分配与训练性能优化
 - **主节点 `dubhe`（8 × H20 140 GiB）**：无 Slurm 调度器的共享 GPU 容器节点（192 核 CPU / 2.0 TiB 内存 / 8 × NVIDIA H20-3e 140 GiB 显存）。
-- **备选 / 空窗期节点 `rtx3090`（`ssh rtx3090`，即 `root@10.176.26.91 -p 8`）**：64 核 CPU / 220 GiB 内存 / 6 × RTX 3090（24 GiB）/ 根盘 4.6 TB 空闲（原生 `~/.ssh/id_rsa` 免密直连，节点无外网，`/opt/conda_pt2` 已装 PyTorch 2.2.1 + CUDA）。
-  - **硬性用卡红线**：在 `rtx3090` 上**最多同时使用 3–4 张 RTX 3090**（至少留 2 张空卡），严禁把数据写入已满的 `/remote-home`，统一放在 `/root/RNA` 和 `/root/work`。
-  - **离线装包**：缺失依赖（如 `e3nn`, `biopython`, `pandas`, `pytest`）在本机 Mac 下载 Linux x86_64 wheel 后 `scp` 至 `rtx3090:/root/wheels` 离线安装。
+- **备选 / 空窗期节点 `rtx3090`（`ssh rtx3090`，即 `root@10.176.26.91 -p 8`）**：64 核 CPU / 220 GiB 内存 / 6 × RTX 3090（24 GiB）/ 持久化目录 `/remote-home/tinghaoxia/True_XiaTinghao`（GPFS 共享盘，剩余 ~1.5 TB，容器重启不丢失；原生 `~/.ssh/id_rsa` 免密直连，节点无外网，`/opt/conda_pt2` 已装 PyTorch 2.2.1 + CUDA）。
+  - **硬性用卡与存储红线**：在 `rtx3090` 上**最多同时使用 3–4 张 RTX 3090**（至少留 2 张空卡）；所有持久化代码、数据与实验产物统一放在 `/remote-home/tinghaoxia/True_XiaTinghao/{RNA,work,wheels}`（不留存在易失的容器 `/root` 下，严禁触碰 `/remote-home/tinghaoxia` 中其他目录）。
+  - **离线装包**：缺失依赖（如 `e3nn`, `biopython`, `pandas`, `pytest`）在本机 Mac 下载 Linux x86_64 wheel 后传至 `rtx3090:/remote-home/tinghaoxia/True_XiaTinghao/wheels` 离线安装。
 - **先查资源再跑任务**：启动任何训练、评估或大内存任务前，先执行（以当前目标服务器 `<host>` 为准，如 `dubhe` 或 `rtx3090`）：
   ```bash
   ssh -o BatchMode=yes <host> 'nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader && free -h && df -h / ~'

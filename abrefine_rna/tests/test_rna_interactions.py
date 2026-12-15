@@ -26,7 +26,7 @@ def test_compute_inf_exact() -> None:
 
 def _find_sample_cif_pair():
     for root in (
-        Path("/root/work/local_cifs/val"),
+        Path("/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs/val"),
         Path("Code_Flow_matching/evaluation/rank1_foldbench_v3e49_abe06_20261210_155348/structures/val"),
     ):
         if root.is_dir():
