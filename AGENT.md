@@ -62,10 +62,13 @@
   - **仅留远端项（按路径登记）**：大型数据集（`.pt`、`Data_V2`、`Data_FM`）、模型权重（`checkpoints/*.ckpt`）、大压缩包与完整训练原始日志**保留在服务器**，无需全量下载到本地；只需在 `SERVER.md` 与 `RNA_ABREFINE_PLAN.md` 台账中准确记录远端绝对路径、大小、时间戳及对应 Git commit，保持两边信息 100% 对齐。
 
 ### 3.3 资源分配与训练性能优化
-- **机器规格**：无 Slurm 调度器的共享 GPU 容器节点（192 核 CPU / 2.0 TiB 内存 / 8 × NVIDIA H20-3e 140 GiB 显存）。
-- **先查资源再跑任务**：启动任何训练、评估或大内存任务前，先执行：
+- **主节点 `dubhe`（8 × H20 140 GiB）**：无 Slurm 调度器的共享 GPU 容器节点（192 核 CPU / 2.0 TiB 内存 / 8 × NVIDIA H20-3e 140 GiB 显存）。
+- **备选 / 空窗期节点 `rtx3090`（`ssh rtx3090`，即 `root@10.176.26.91 -p 8`）**：64 核 CPU / 220 GiB 内存 / 6 × RTX 3090（24 GiB）/ 根盘 4.6 TB 空闲（原生 `~/.ssh/id_rsa` 免密直连，节点无外网，`/opt/conda_pt2` 已装 PyTorch 2.2.1 + CUDA）。
+  - **硬性用卡红线**：在 `rtx3090` 上**最多同时使用 3–4 张 RTX 3090**（至少留 2 张空卡），严禁把数据写入已满的 `/remote-home`，统一放在 `/root/RNA` 和 `/root/work`。
+  - **离线装包**：缺失依赖（如 `e3nn`, `biopython`, `pandas`, `pytest`）在本机 Mac 下载 Linux x86_64 wheel 后 `scp` 至 `rtx3090:/root/wheels` 离线安装。
+- **先查资源再跑任务**：启动任何训练、评估或大内存任务前，先执行（以当前目标服务器 `<host>` 为准，如 `dubhe` 或 `rtx3090`）：
   ```bash
-  ssh -o BatchMode=yes dubhe 'nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader && free -h && df -h ~'
+  ssh -o BatchMode=yes <host> 'nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader && free -h && df -h / ~'
   ```
 - **合理选卡与显存评估**：优先选用空闲 GPU；若无完全空闲卡，只要某张卡的**剩余显存足以稳定容纳当前任务并留有安全余量**，也可直接使用，并通过 `CUDA_VISIBLE_DEVICES=<id>` 显式绑定，避免显存不足触发 OOM 或影响同卡已有任务。
 - **训练速度优先意识（针对 EquiformerV2 / ABRefine 等重算子模型）**：

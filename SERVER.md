@@ -135,3 +135,19 @@
 
 ~/protenix_data/search_database_legacy包含之前进行prep进行search的几个数据库(因为复用了1979的数据，所以把和现在不一样的数据库拿过来了)
 
+
+---
+
+# 备选 / 空窗期计算节点：`rtx3090`（`root@10.176.26.91 -p 8`）
+
+- **状态说明**：当主节点 `dubhe`（H20）暂时不可达时使用；本机 `~/.ssh/config` 已配置免密别名 `Host rtx3090`（使用 `~/.ssh/id_rsa` 直连，无需 ControlMaster 输密码）。
+- **硬件规格**：64 核 CPU / 220 GiB 内存（可用 ~179 GiB）/ **6 × NVIDIA GeForce RTX 3090（每卡 24 GiB）** / 容器根分区 `/` 剩余 **4.6 TB**（注意 `/remote-home/tinghaoxia` 所在 GPFS 盘已满 100%，**严禁往 `/remote-home` 写大数据，统一使用 `/root/RNA` 与 `/root/work`**）。
+- **GPU 使用硬性红线**：**最多同时占用 3–4 张 RTX 3090**（至少保留 2 张空卡给实验室其他人），严格通过 `CUDA_VISIBLE_DEVICES` 显式绑定，并在单卡 24 GiB 下调小 `max_atoms_per_batch`（4000–5000）配合梯度累积或 `checkpoint_blocks=true`。
+- **Python 环境与无外网约束**：
+  - 预装环境：`/opt/conda_pt2`（Python 3.10 + **PyTorch 2.2.1 + CUDA 可用** + `numpy 1.26.3` + `scipy 1.15.3` + `yaml 6.0.1` + `matplotlib 3.10.9`）；
+  - 节点直连外网受限（`Errno 99`）：缺失的轻量包（`e3nn`, `biopython`, `pandas`, `pytest` 等）统一在本机 Mac 下载 Linux x86_64 / Python 3.10 wheel 后 `scp` 至 `rtx3090:/root/wheels/` 离线安装（注意不要覆盖已装的 CUDA 版 `torch 2.2.1`）。
+- **规划目录**：
+  - `/root/RNA`：同步的项目源码、配置、清单与评估脚本
+  - `/root/wheels`：离线安装 wheel 缓存
+  - `/root/work/local_cifs`：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`（用于代码冒烟、INF/QRNAS 基准与 3090 显存/速度 Profiling）
+  - `/root/work/runs`：空窗期小样本冒烟权重与日志（完成后临时大文件按需清理）
