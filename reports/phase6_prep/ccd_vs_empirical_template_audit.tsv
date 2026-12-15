@@ -1,0 +1,8 @@
+unit	unit_label	n_residues	ccd_vs_emp_rmsd_a	native_ccd_median_a	native_ccd_mean_a	native_ccd_p95_a	native_emp_median_a	native_emp_mean_a	native_emp_p95_a	delta_median_ccd_minus_emp_a
+base_A	Base A + C1'	5842	0.01099	0.01439	0.01919	0.05338	0.01625	0.02146	0.05345	-0.00186
+base_C	Base C + C1'	5082	0.00783	0.01553	0.0199	0.0517	0.01584	0.02056	0.05101	-0.00032
+base_G	Base G + C1'	6574	0.01081	0.01678	0.02168	0.05568	0.01767	0.02276	0.05448	-0.00089
+base_U	Base U + C1'	5348	0.01272	0.0141	0.01802	0.0458	0.01659	0.02121	0.04634	-0.00249
+ribose_min_pucker	Ribose (min C3'/C2')	22870	0.03145	0.05377	0.05954	0.1071	0.0414	0.04946	0.09813	0.01237
+r2_ribose_min_pucker	R2-Ribose (min C3'/C2')	22851	0.02492	0.04669	0.05317	0.10474	0.03921	0.04817	0.10364	0.00748
+phosphate_cross	Phosphate (5-atom)	22644	0.00701	0.00859	0.0123	0.03576	0.01116	0.01488	0.03628	-0.00257

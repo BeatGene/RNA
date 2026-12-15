@@ -1,0 +1,109 @@
+{
+  "n_native_structures": 170,
+  "direct_template_rmsd_a": {
+    "base_A": 0.01099,
+    "base_C": 0.00783,
+    "base_G": 0.01081,
+    "base_U": 0.01272,
+    "ribose_c3_endo": 0.02861,
+    "ribose_c2_endo": 0.03429,
+    "r2_ribose_c3_endo": 0.02299,
+    "r2_ribose_c2_endo": 0.02685,
+    "phosphate": 0.00712,
+    "phosphate_cross": 0.00701
+  },
+  "gate61_base_and_phos_max_diff_a": 0.01272,
+  "rows": [
+    {
+      "unit": "base_A",
+      "unit_label": "Base A + C1'",
+      "n_residues": 5842,
+      "ccd_vs_emp_rmsd_a": 0.01099,
+      "native_ccd_median_a": 0.01439,
+      "native_ccd_mean_a": 0.01919,
+      "native_ccd_p95_a": 0.05338,
+      "native_emp_median_a": 0.01625,
+      "native_emp_mean_a": 0.02146,
+      "native_emp_p95_a": 0.05345,
+      "delta_median_ccd_minus_emp_a": -0.00186
+    },
+    {
+      "unit": "base_C",
+      "unit_label": "Base C + C1'",
+      "n_residues": 5082,
+      "ccd_vs_emp_rmsd_a": 0.00783,
+      "native_ccd_median_a": 0.01553,
+      "native_ccd_mean_a": 0.0199,
+      "native_ccd_p95_a": 0.0517,
+      "native_emp_median_a": 0.01584,
+      "native_emp_mean_a": 0.02056,
+      "native_emp_p95_a": 0.05101,
+      "delta_median_ccd_minus_emp_a": -0.00032
+    },
+    {
+      "unit": "base_G",
+      "unit_label": "Base G + C1'",
+      "n_residues": 6574,
+      "ccd_vs_emp_rmsd_a": 0.01081,
+      "native_ccd_median_a": 0.01678,
+      "native_ccd_mean_a": 0.02168,
+      "native_ccd_p95_a": 0.05568,
+      "native_emp_median_a": 0.01767,
+      "native_emp_mean_a": 0.02276,
+      "native_emp_p95_a": 0.05448,
+      "delta_median_ccd_minus_emp_a": -0.00089
+    },
+    {
+      "unit": "base_U",
+      "unit_label": "Base U + C1'",
+      "n_residues": 5348,
+      "ccd_vs_emp_rmsd_a": 0.01272,
+      "native_ccd_median_a": 0.0141,
+      "native_ccd_mean_a": 0.01802,
+      "native_ccd_p95_a": 0.0458,
+      "native_emp_median_a": 0.01659,
+      "native_emp_mean_a": 0.02121,
+      "native_emp_p95_a": 0.04634,
+      "delta_median_ccd_minus_emp_a": -0.00249
+    },
+    {
+      "unit": "ribose_min_pucker",
+      "unit_label": "Ribose (min C3'/C2')",
+      "n_residues": 22870,
+      "ccd_vs_emp_rmsd_a": 0.03145,
+      "native_ccd_median_a": 0.05377,
+      "native_ccd_mean_a": 0.05954,
+      "native_ccd_p95_a": 0.1071,
+      "native_emp_median_a": 0.0414,
+      "native_emp_mean_a": 0.04946,
+      "native_emp_p95_a": 0.09813,
+      "delta_median_ccd_minus_emp_a": 0.01237
+    },
+    {
+      "unit": "r2_ribose_min_pucker",
+      "unit_label": "R2-Ribose (min C3'/C2')",
+      "n_residues": 22851,
+      "ccd_vs_emp_rmsd_a": 0.02492,
+      "native_ccd_median_a": 0.04669,
+      "native_ccd_mean_a": 0.05317,
+      "native_ccd_p95_a": 0.10474,
+      "native_emp_median_a": 0.03921,
+      "native_emp_mean_a": 0.04817,
+      "native_emp_p95_a": 0.10364,
+      "delta_median_ccd_minus_emp_a": 0.00748
+    },
+    {
+      "unit": "phosphate_cross",
+      "unit_label": "Phosphate (5-atom)",
+      "n_residues": 22644,
+      "ccd_vs_emp_rmsd_a": 0.00701,
+      "native_ccd_median_a": 0.00859,
+      "native_ccd_mean_a": 0.0123,
+      "native_ccd_p95_a": 0.03576,
+      "native_emp_median_a": 0.01116,
+      "native_emp_mean_a": 0.01488,
+      "native_emp_p95_a": 0.03628,
+      "delta_median_ccd_minus_emp_a": -0.00257
+    }
+  ]
+}

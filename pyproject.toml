@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abrefine-rna"
+version = "0.6.0"
+description = "SE(3)-Equivariant All-Atom RNA 3D Structure Refinement, Ground-Truth-Free QA Gating, and Interaction Network Fidelity (INF) Toolkit"
+readme = "README_CLI.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "torch>=2.1",
+    "e3nn>=0.5",
+    "gemmi>=0.6",
+    "biopython>=1.81",
+]
+
+[project.scripts]
+abrefine-rna = "abrefine_rna.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["abrefine_rna*"]
+
+[tool.setuptools.package-data]
+abrefine_rna = ["templates/*.json", "models/ops/*.pt"]

@@ -396,6 +396,46 @@ def collate_rna_batch(samples: List[Dict]) -> Dict:
     return out
 
 
+def _radius_graph_torch(
+    pos: torch.Tensor,
+    batch: torch.Tensor,
+    max_radius: float,
+    max_neighbors: int,
+) -> torch.Tensor:
+    """Pure-PyTorch GPU/CPU fallback for radius_graph (chunked for large RNAs to cap VRAM)."""
+    device = pos.device
+    pos_f = pos.float()
+    all_src: List[torch.Tensor] = []
+    all_dst: List[torch.Tensor] = []
+    r_val = float(max_radius)
+    k_max = int(max_neighbors)
+
+    for b_id in torch.unique(batch):
+        idx = (batch == b_id).nonzero(as_tuple=False).squeeze(-1)
+        n_b = int(idx.shape[0])
+        if n_b < 2:
+            continue
+        p = pos_f[idx]
+        k = min(k_max, n_b - 1)
+        chunk = 1024 if n_b > 2048 else n_b
+        for start in range(0, n_b, chunk):
+            end = min(n_b, start + chunk)
+            dmat = torch.cdist(p[start:end], p)  # [C, n_b]
+            # Mask self-loops
+            rows = torch.arange(start, end, device=device)
+            dmat[torch.arange(end - start, device=device), rows] = 1e6
+            vals, nbrs = torch.topk(dmat, k=k, dim=1, largest=False)
+            keep = vals <= r_val
+            if keep.any():
+                dst_loc = rows.unsqueeze(1).expand_as(nbrs)[keep]
+                src_loc = nbrs[keep]
+                all_src.append(idx[src_loc])
+                all_dst.append(idx[dst_loc])
+    if not all_src:
+        return torch.empty((2, 0), dtype=torch.long, device=device)
+    return torch.stack([torch.cat(all_src, dim=0), torch.cat(all_dst, dim=0)], dim=0)
+
+
 def build_dynamic_edges_gpu(
     pos: torch.Tensor,
     batch: torch.Tensor,
@@ -403,17 +443,17 @@ def build_dynamic_edges_gpu(
     max_neighbors: int = 24,
     static_edge_index: Optional[torch.Tensor] = None,
 ) -> torch.Tensor:
-    """Fast GPU on-the-fly radius graph construction (optionally merged with covalent edges)."""
-    if radius_graph is None:
-        raise RuntimeError("torch_cluster.radius_graph is required; run in protenix-1.0.5 env")
-    # torch_cluster.radius_graph returns [dst, src] or [src, dst] directed edges within max_radius
-    dyn = radius_graph(
-        pos.float(),
-        r=float(max_radius),
-        batch=batch,
-        loop=False,
-        max_num_neighbors=int(max_neighbors),
-    )
+    """Fast GPU on-the-fly radius graph construction (with pure-PyTorch fallback when torch_cluster is absent)."""
+    if radius_graph is not None:
+        dyn = radius_graph(
+            pos.float(),
+            r=float(max_radius),
+            batch=batch,
+            loop=False,
+            max_num_neighbors=int(max_neighbors),
+        )
+    else:
+        dyn = _radius_graph_torch(pos, batch, max_radius=float(max_radius), max_neighbors=int(max_neighbors))
     if static_edge_index is None or static_edge_index.numel() == 0:
         return dyn
     # Merge static covalent edges + dynamic radius edges and deduplicate via fast 1D hash

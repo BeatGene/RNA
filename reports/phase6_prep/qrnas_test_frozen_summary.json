@@ -1,0 +1,11 @@
+{
+  "n_total": 67,
+  "n_ok": 38,
+  "nsteps": 500,
+  "workers": 24,
+  "wall_clock_total_sec": 870.79,
+  "per_rna_mean_sec": 240.5,
+  "per_rna_median_sec": 310.91,
+  "mean_disp_a": 0.0175,
+  "mean_match_ratio": 1.0
+}

@@ -106,9 +106,45 @@ def test_real_pt_r1_r2_rb_loss_and_reconstruction() -> None:
     print(f"  R2 nodes={s_r2['num_atoms']} vs R1 nodes={s_r1['num_atoms']} ({s_r1['num_atoms']/s_r2['num_atoms']:.2f}x reduction), identity_err={max_id_err:.2e}")
 
 
+def test_ccd_and_empirical_template_switching() -> None:
+    """Verify Step 6.1 (N4): seamless switching between standard CCD and empirical templates with finite smooth grads."""
+    rb_ccd = RNARigidBodyLoss(template_source="ccd")
+    rb_emp = RNARigidBodyLoss(template_source="empirical")
+    assert rb_ccd.base_templates.shape == rb_emp.base_templates.shape == (5, 12, 3)
+    assert rb_ccd.ribose_templates.shape == rb_emp.ribose_templates.shape == (2, 8, 3)
+    assert rb_ccd.phos_template.shape == rb_emp.phos_template.shape == (5, 3)
+
+    # Synthetic 1-base + 1-ribose + 1-phosphate unit perturbed from CCD template -> smooth finite gradients
+    base_a = rb_ccd.base_templates[0, :11].clone()
+    rib_c3 = rb_ccd.ribose_templates[0].clone() + torch.tensor([10.0, 0.0, 0.0])
+    phos = rb_ccd.phos_template.clone() + torch.tensor([20.0, 0.0, 0.0])
+    pos0 = torch.cat([base_a, rib_c3, phos], dim=0)
+    torch.manual_seed(123)
+    pos_pert = (pos0 + 0.20 * torch.randn_like(pos0)).requires_grad_(True)
+
+    base_idx = torch.full((1, 12), -1, dtype=torch.long)
+    base_idx[0, :11] = torch.arange(0, 11)
+    rib_idx = torch.arange(11, 19).unsqueeze(0)
+    phos_idx = torch.arange(19, 24).unsqueeze(0)
+    rtype = torch.tensor([0], dtype=torch.long)
+
+    for loss_fn in (rb_ccd, rb_emp):
+        p0 = pos0.clone().requires_grad_(True)
+        l0, _ = loss_fn(p0, res_type_id=rtype, base_atom_idx=base_idx, ribose_atom_idx=rib_idx, phos_atom_idx=phos_idx)
+        assert l0.item() < 1e-2, f"Expected near-zero flat-bottom RB loss on ideal template, got {l0.item()}"
+        pp = pos_pert.detach().clone().requires_grad_(True)
+        lp, _ = loss_fn(pp, res_type_id=rtype, base_atom_idx=base_idx, ribose_atom_idx=rib_idx, phos_atom_idx=phos_idx)
+        lp.backward()
+        assert lp.item() > 0.05
+        assert pp.grad is not None and torch.isfinite(pp.grad).all()
+        assert pp.grad.abs().sum().item() > 1e-3
+
+
 if __name__ == "__main__":
     test_shift_loss_asymmetry_and_zero_gate()
     print("PASS test_shift_loss_asymmetry_and_zero_gate")
+    test_ccd_and_empirical_template_switching()
+    print("PASS test_ccd_and_empirical_template_switching")
     test_real_pt_r1_r2_rb_loss_and_reconstruction()
     print("PASS test_real_pt_r1_r2_rb_loss_and_reconstruction")
     print("ALL PHASE 1 LOSS & DATA UNIT TESTS PASSED!")

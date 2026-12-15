@@ -38,6 +38,33 @@ from .ops.transformer_block import SO2EquivariantGraphAttention, TransBlockV2
 _AVG_DEGREE = 23.395238876342773
 
 
+class SinusoidalTimeEmbedding(nn.Module):
+    """Sinusoidal + MLP continuous time embedding for explicit OT-CFM (t in [0, 1])."""
+
+    def __init__(self, out_dim: int, hidden_dim: int = 64) -> None:
+        super().__init__()
+        self.hidden_dim = int(hidden_dim)
+        self.mlp = nn.Sequential(
+            nn.Linear(self.hidden_dim, out_dim),
+            nn.SiLU(),
+            nn.Linear(out_dim, out_dim),
+        )
+        # Zero-init final layer so t=0/t=1 starts smoothly without perturbing pretrained scalar channels
+        nn.init.zeros_(self.mlp[-1].weight)
+        nn.init.zeros_(self.mlp[-1].bias)
+
+    def forward(self, t: torch.Tensor) -> torch.Tensor:
+        half = self.hidden_dim // 2
+        freqs = torch.exp(
+            torch.arange(half, device=t.device, dtype=torch.float32) * (-math.log(10000.0) / max(1, half - 1))
+        )
+        args = t.float().reshape(-1, 1) * freqs.unsqueeze(0) * (2.0 * math.pi)
+        emb = torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
+        if emb.shape[-1] < self.hidden_dim:
+            emb = torch.nn.functional.pad(emb, (0, self.hidden_dim - emb.shape[-1]))
+        return self.mlp(emb)
+
+
 class ABRefineRNAModel(nn.Module):
     """SE(3)-equivariant EquiformerV2 displacement predictor for RNA 3D structure refinement."""
 
@@ -71,6 +98,7 @@ class ABRefineRNAModel(nn.Module):
         use_sep_s2_act: bool = True,
         checkpoint_blocks: bool = False,
         output_scale_init: float = 0.1,
+        use_time_emb: bool = False,
     ) -> None:
         super().__init__()
         if lmax < 1:
@@ -107,6 +135,8 @@ class ABRefineRNAModel(nn.Module):
             if extra_node_dim > 0
             else None
         )
+        self.use_time_emb = bool(use_time_emb)
+        self.time_emb = SinusoidalTimeEmbedding(sphere_channels) if self.use_time_emb else None
 
         # Radial basis expansion + optional edge feature fusion
         self.distance_expansion = GaussianRadialBasisLayer(
@@ -243,7 +273,9 @@ class ABRefineRNAModel(nn.Module):
         batch: torch.Tensor,
         extra_node_feat: Optional[torch.Tensor] = None,
         extra_edge_feat: Optional[torch.Tensor] = None,
-    ) -> torch.Tensor:
+        t: Optional[torch.Tensor] = None,
+        return_scalar_feat: bool = False,
+    ) -> torch.Tensor | Tuple[torch.Tensor, torch.Tensor]:
         """Predict SE(3)-equivariant 3D displacement vectors `[N, 3]` in FP32.
 
         Note on e3nn l=1 ordering in EquiformerV2 `SO3_Embedding`:
@@ -298,6 +330,11 @@ class ABRefineRNAModel(nn.Module):
         )
         if self.extra_node_proj is not None and extra_node_feat is not None:
             scalar = scalar + self.extra_node_proj(extra_node_feat)
+        if self.time_emb is not None and t is not None:
+            t_node = t[batch] if t.ndim == 1 and t.shape[0] != scalar.shape[0] else t.reshape(-1)
+            if t_node.shape[0] == 1:
+                t_node = t_node.expand(scalar.shape[0])
+            scalar = scalar + self.time_emb(t_node).to(scalar.dtype)
 
         x.embedding[:, 0, :] = scalar
         x.embedding = x.embedding + self.edge_degree_embedding(
@@ -312,8 +349,11 @@ class ABRefineRNAModel(nn.Module):
                 x = block(x, atomic_numbers, edge_feat, edge_index, batch=batch)
 
         x.embedding = self.norm(x.embedding)
+        scalar_out = x.embedding[:, 0, :].float()
         disp_so3 = self.disp_head(x, atomic_numbers, edge_feat, edge_index)
         # Extract l=1 vector output in FP32
         with torch.autocast(device_type=pos.device.type, enabled=False):
             disp_vec = disp_so3.embedding[:, 1:4, 0].float() * self.output_scale.float()
+        if return_scalar_feat:
+            return disp_vec, scalar_out
         return disp_vec

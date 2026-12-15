@@ -146,8 +146,9 @@
 - **Python 环境与无外网约束**：
   - 预装环境：`/opt/conda_pt2`（Python 3.10 + **PyTorch 2.2.1 + CUDA 可用** + `numpy 1.26.3` + `scipy 1.15.3` + `yaml 6.0.1` + `matplotlib 3.10.9`）；
   - 节点直连外网受限（`Errno 99`）：缺失的轻量包（`e3nn`, `biopython`, `pandas`, `pytest` 等）统一在本机 Mac 下载 Linux x86_64 / Python 3.10 wheel 后 `scp` 至 `rtx3090:/root/wheels/` 离线安装（注意不要覆盖已装的 CUDA 版 `torch 2.2.1`）。
-- **规划目录**：
-  - `/root/RNA`：同步的项目源码、配置、清单与评估脚本
-  - `/root/wheels`：离线安装 wheel 缓存
-  - `/root/work/local_cifs`：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`（用于代码冒烟、INF/QRNAS 基准与 3090 显存/速度 Profiling）
-  - `/root/work/runs`：空窗期小样本冒烟权重与日志（完成后临时大文件按需清理）
+- **规划目录（2026-12-15 Phase 6 Prep 实测核验）**：
+  - `/root/RNA`（11 MB）：同步的项目源码（含 N4 CCD 模板、N5/N6/N8/N1 核心模块、N2 INF 评测器、`abrefine-rna` CLI、`scripts/h20_resume_kit/` 与 `reports/phase6_prep/`），已通过 15/15 单元测试
+  - `/root/wheels`（21 MB）：离线安装 wheel 缓存（11 个 py310/manylinux2014 wheel，未覆写 CUDA `torch 2.2.1`）
+  - `/root/work/local_cifs`（547 MB）：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`
+  - `/root/work/QRNAS-master`（5.0 MB）：离线编译好的官方 `QRNA` 二进制与 Amber 力场参数目录
+  - `/root/work/runs/qrnas_test_frozen`（16 MB）：`test_frozen (67)` 的 QRNAS-500 外部基线精化 `.cif`（留存待 H20 开放后一键过 OST 2.8.0 并入主表；临时过拟合目录已清空，6 张 GPU 占用 `0 MiB / 0%`）

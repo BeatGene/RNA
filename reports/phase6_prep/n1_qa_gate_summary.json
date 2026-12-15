@@ -1,0 +1,14 @@
+{
+  "n_val_clean_targets": 69,
+  "mean_inp_health": 0.13223,
+  "mean_v3_qa_score": 0.00518,
+  "mean_ab_qa_score": 0.0,
+  "v3_auto_reject_pct": 88.41,
+  "ab_auto_reject_pct": 100.0,
+  "auroc_detect_v3_collapse": 0.96177,
+  "auroc_detect_ab_collapse": 0.99275,
+  "auroc_detect_all_legacy_collapse": 0.97726,
+  "mean_v3_bond_viol_pct": 43.49,
+  "mean_ab_bond_viol_pct": 60.69,
+  "mean_inp_bond_viol_pct": 0.24
+}

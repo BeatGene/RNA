@@ -28,7 +28,27 @@ from abrefine_rna.constants import (
 from abrefine_rna.geometry.kabsch import batched_kabsch_rmsd
 
 
-DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "templates" / "rna_ideal_templates.json"
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
+CCD_TEMPLATE_PATH = TEMPLATES_DIR / "rna_ccd_templates.json"
+EMPIRICAL_TEMPLATE_PATH = TEMPLATES_DIR / "rna_ideal_templates.json"
+DEFAULT_TEMPLATE_PATH = CCD_TEMPLATE_PATH if CCD_TEMPLATE_PATH.is_file() else EMPIRICAL_TEMPLATE_PATH
+
+
+def resolve_template_path(
+    template_source: str = "ccd",
+    template_path: Optional[Path] = None,
+) -> Path:
+    """Resolve rigid-body template JSON path by standard name ('ccd' or 'empirical') or explicit path."""
+    if template_path is not None:
+        return Path(template_path)
+    src = str(template_source).strip().lower()
+    if src == "ccd":
+        if CCD_TEMPLATE_PATH.is_file():
+            return CCD_TEMPLATE_PATH
+        raise FileNotFoundError(f"Standard CCD template not found: {CCD_TEMPLATE_PATH}")
+    if src == "empirical":
+        return EMPIRICAL_TEMPLATE_PATH
+    raise ValueError(f"Unknown template_source={template_source!r}; expected 'ccd' or 'empirical'")
 
 # Ideal cosine values for key RNA backbone & glycosidic bond angles
 BACKBONE_ANGLE_IDEAL_DEG = (
@@ -55,7 +75,8 @@ class RNARigidBodyLoss(nn.Module):
 
     def __init__(
         self,
-        template_path: Path = DEFAULT_TEMPLATE_PATH,
+        template_path: Optional[Path] = None,
+        template_source: str = "ccd",
         w_base_rb: float = 1.0,
         w_ribose_rb: float = 1.0,
         w_phos_rb: float = 1.0,
@@ -70,6 +91,9 @@ class RNARigidBodyLoss(nn.Module):
         smooth_guardrail: bool = True,
     ) -> None:
         super().__init__()
+        self.template_source = str(template_source).strip().lower()
+        resolved_path = resolve_template_path(template_source=self.template_source, template_path=template_path)
+        self.template_path = resolved_path
         self.w_base_rb = float(w_base_rb)
         self.w_ribose_rb = float(w_ribose_rb)
         self.w_phos_rb = float(w_phos_rb)
@@ -83,7 +107,7 @@ class RNARigidBodyLoss(nn.Module):
         self.clash_search_radius_a = float(clash_search_radius_a)
         self.smooth_guardrail = bool(smooth_guardrail)
 
-        raw = load_ideal_templates(template_path)
+        raw = load_ideal_templates(resolved_path)
 
         # Register padded base templates [5, 12, 3] (res_type 0=A, 1=C, 2=G, 3=U, 4=UNK)
         max_base_k = 12

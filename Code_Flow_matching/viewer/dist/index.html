@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>RNA Refinement Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/ngl.js" defer></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-glyph">R</span><div>RNA Refinement Lab<small>结构精修评估</small></div></div>
+    <nav aria-label="视图">
+      <button type="button" id="explorer-tab" aria-selected="true">结构浏览</button>
+      <button type="button" id="overview-tab" aria-selected="false">评估总览</button>
+    </nav>
+    <div class="run-control">
+      <label for="run-select">评估批次</label>
+      <select id="run-select"></select>
+      <button type="button" id="refresh" title="扫描新导入的批次" aria-label="刷新批次">⟳</button>
+    </div>
+  </header>
+  <div id="catalog-status" class="catalog-status" role="status" hidden></div>
+  <main id="explorer" class="workspace">
+    <aside class="rail">
+      <div class="panel-top">
+        <div class="section-title">目标结构 <span id="target-count" class="count"></span></div>
+        <input type="search" id="pdb-search" placeholder="搜索 PDB ID" aria-label="搜索 PDB ID">
+        <div class="segments" id="dataset-filter" aria-label="筛选数据集">
+          <button type="button" data-split="all">全部</button>
+          <button type="button" data-split="test">测试</button>
+          <button type="button" data-split="val">验证</button>
+        </div>
+      </div>
+      <div id="target-list" class="targets" aria-label="PDB 目标"></div>
+    </aside>
+    <section class="stage-column" aria-label="结构查看器">
+      <header class="target-header">
+        <div>
+          <p id="target-split" class="subline"></p>
+          <h1 id="target-title">RNA 结构</h1>
+          <p id="target-meta" class="target-meta"></p>
+        </div>
+        <div class="field header-model"><label for="model-select">精修权重</label><select id="model-select"></select></div>
+      </header>
+      <div class="scene" id="scene">
+        <div id="viewport" aria-label="NGL 可交互分子结构"></div>
+        <div class="scene-top">
+          <div id="layers" class="layers" aria-label="结构图层"></div>
+          <div class="scene-actions">
+            <button type="button" id="fit-all" title="居中并缩放">全景</button>
+            <button type="button" id="image" title="下载当前结构截图">截图</button>
+            <button type="button" id="fullscreen" title="全屏查看结构">全屏</button>
+          </div>
+        </div>
+        <div id="scene-status" class="scene-status" role="status">正在加载数据</div>
+        <div id="atom-info" class="atom-info" hidden></div>
+      </div>
+      <div class="view-controls">
+        <div class="field"><label for="representation">显示方式</label>
+          <select id="representation"><option value="cartoon">丝带</option><option value="backbone">骨架</option><option value="licorice">棍状</option><option value="ball+stick">球棍</option><option value="spacefill">空间填充</option><option value="surface">表面</option></select>
+        </div>
+        <div class="field"><label for="color-mode">着色模式</label>
+          <select id="color-mode"><option value="role">按结构角色</option><option value="bfactor">按 B-factor 位移/QA 高亮</option></select>
+        </div>
+        <div class="field"><label for="measurement">点击模式</label>
+          <select id="measurement"><option value="select">选中残基</option><option value="2">距离</option><option value="3">键角</option><option value="4">二面角</option></select>
+        </div>
+        <button type="button" id="clear-measurement" class="quiet">清除测量</button>
+        <button type="button" id="spin" class="quiet" aria-pressed="false">自动旋转</button>
+        <span class="mouse-help">左键旋转 · 右键平移 · 滚轮缩放</span>
+      </div>
+      <section class="sequence">
+        <div class="seq-head"><div class="section-title">序列与局部</div><span id="local-status"></span><button type="button" id="focus-selected" class="quiet" disabled>聚焦所选</button></div>
+        <div id="sequence" class="sequence-track"></div>
+        <div id="local-values" class="local-values">点击残基或结构中的原子查看对应位置。</div>
+      </section>
+    </section>
+    <aside class="metrics-panel">
+      <div class="section-title">配对评分</div>
+      <p class="muted" id="score-protocol">同一实验结构作参照</p>
+      <div id="metrics"></div>
+      <section class="details" id="phase6-panel" hidden>
+        <div class="section-title">Phase 6 QA / INF 诊断</div>
+        <div id="phase6-metrics" class="muted"></div>
+      </section>
+      <section class="details">
+        <div class="section-title">结构文件</div>
+        <div id="downloads" class="downloads"></div>
+        <p class="muted overlay-note" id="overlay-note"></p>
+      </section>
+    </aside>
+  </main>
+  <main id="overview" class="overview" hidden>
+    <div class="overview-head">
+      <div><h1>评估总览</h1><p id="overview-meta" class="muted"></p></div>
+      <div class="field"><label for="overview-split">数据集</label><select id="overview-split"><option value="test">测试集</option><option value="val">验证集</option><option value="all">全部</option></select></div>
+    </div>
+    <div id="overview-summary" class="overview-summary"></div>
+    <section class="overview-results">
+      <div class="overview-table-head">
+        <div><h2>逐目标比较</h2><p class="muted">选择指标排序，点击 PDB 进入结构浏览。</p></div>
+        <div class="field"><label for="overview-metric">指标</label><select id="overview-metric"></select></div>
+        <div class="field"><label for="overview-model">权重</label><select id="overview-model"></select></div>
+        <div class="field"><label for="overview-order">排序</label><select id="overview-order"><option value="desc">改善最多</option><option value="asc">退化最多</option><option value="id">按 PDB</option></select></div>
+      </div>
+      <div class="table-scroll"><table id="overview-table"></table></div>
+    </section>
+  </main>
+</body>
+</html>

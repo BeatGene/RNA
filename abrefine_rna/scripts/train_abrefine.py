@@ -43,11 +43,14 @@ from abrefine_rna.data.dataset import (
     prepare_sample_from_pt,
 )
 from abrefine_rna.data.r2_reconstruct import reconstruct_r2_to_all_atom
+from abrefine_rna.losses.base_interaction_loss import RNABaseInteractionLoss
 from abrefine_rna.losses.local_dist_loss import RNALocalDistanceLoss
 from abrefine_rna.losses.rna_rb_loss import RNARigidBodyLoss
 from abrefine_rna.losses.shift_loss import ABRefineShiftLoss, compute_flexibility_weights
 from abrefine_rna.models.ema import ExponentialMovingAverage
 from abrefine_rna.models.equiformer import ABRefineRNAModel
+from abrefine_rna.models.hierarchical_equiformer import HierarchicalABRefineRNAModel
+from abrefine_rna.models.ot_cfm import OTCFMRefiner
 from abrefine_rna.models.torchmd_equivariant import TorchMDNetRNAModel
 from abrefine_rna.scripts.export_cif import write_refined_cif
 
@@ -159,7 +162,15 @@ def evaluate_fast_val(
             )
 
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-                pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
+                if hasattr(model, "meso_blocks"):
+                    pred_disp = model(
+                        pos, z, aid, rtype_a, edge_index, b_idx,
+                        extra_node_feat=extra,
+                        residue_index=b["residue_index"].to(device),
+                        res_batch=b["res_batch"].to(device),
+                    )
+                else:
+                    pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
             pred_disp = pred_disp.float()
             if conf_gate_strength > 0.0:
                 pl = b["atom_plddt"].to(device)
@@ -309,7 +320,11 @@ def main() -> None:
                         default=Path.home() / "Code_Flow_matching/evaluation/phase0_stereo_diagnosis/ost_no_stereo/val")
 
     # Architecture & Representation
-    parser.add_argument("--backbone", choices=["equiformer_v2", "torchmd_net"], default="equiformer_v2")
+    parser.add_argument("--backbone", choices=["equiformer_v2", "torchmd_net", "hierarchical_equiformer"], default="equiformer_v2")
+    parser.add_argument("--meso-radius", type=float, default=24.0)
+    parser.add_argument("--meso-channels", type=int, default=64)
+    parser.add_argument("--use-ot-cfm", action="store_true", default=False,
+                        help="Enable N8 explicit Optimal-Transport Conditional Flow Matching training")
     parser.add_argument("--representation", choices=["r1", "r2"], default="r2")
     parser.add_argument("--conf-gate-strength", type=float, default=0.0,
                         help="Smooth pLDDT-based displacement damping above pLDDT=0.85 for <2A protection")
@@ -333,6 +348,8 @@ def main() -> None:
     parser.add_argument("--quantile-tau", type=float, default=0.8)
     parser.add_argument("--l2-anchor-weight", type=float, default=0.5)
     parser.add_argument("--w-dist", type=float, default=0.0)
+    parser.add_argument("--w-base-inter", type=float, default=0.0,
+                        help="Weight for N6 explicit base-pairing & pi-pi stacking geometric prior loss")
     parser.add_argument("--dist-cutoff", type=float, default=15.0)
     parser.add_argument("--beta-rb", type=float, default=1.0)
     parser.add_argument("--rb-bond-tol", type=float, default=0.025)
@@ -340,6 +357,8 @@ def main() -> None:
     parser.add_argument("--rb-unit-tol", type=float, default=0.05)
     parser.add_argument("--rb-clash-cutoff", type=float, default=2.40)
     parser.add_argument("--rb-smooth-guardrail", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--template-source", choices=["ccd", "empirical"], default="ccd",
+                        help="Rigid-body geometry template source: international standard 'ccd' or legacy 'empirical'")
     parser.add_argument("--rb-warmup-epochs", type=int, default=0)
     parser.add_argument("--flex-weight-mode", choices=["uniform", "plddt", "stem_loop", "hybrid"], default="uniform")
     parser.add_argument("--output-scale-init", type=float, default=0.02)
@@ -400,6 +419,31 @@ def main() -> None:
             extra_node_dim=extra_dim,
             output_scale_init=args.output_scale_init,
         ).to(device)
+    elif args.backbone == "hierarchical_equiformer":
+        model = HierarchicalABRefineRNAModel(
+            num_layers=args.num_layers,
+            sphere_channels=args.sphere_channels,
+            attn_hidden_channels=args.attn_hidden_channels,
+            num_heads=args.num_heads,
+            attn_alpha_channels=32,
+            attn_value_channels=16,
+            ffn_hidden_channels=args.ffn_hidden_channels,
+            edge_channels=32,
+            lmax=2,
+            mmax=2,
+            grid_resolution=args.grid_resolution,
+            max_radius=args.max_radius,
+            meso_radius=args.meso_radius,
+            meso_channels=args.meso_channels,
+            num_distance_basis=128,
+            extra_node_dim=extra_dim,
+            alpha_drop=0.1,
+            drop_path_rate=0.05,
+            proj_drop=0.0,
+            checkpoint_blocks=args.checkpoint_blocks,
+            output_scale_init=args.output_scale_init,
+            use_time_emb=args.use_ot_cfm,
+        ).to(device)
     else:
         model = ABRefineRNAModel(
             num_layers=args.num_layers,
@@ -421,7 +465,10 @@ def main() -> None:
             proj_drop=0.0,
             checkpoint_blocks=args.checkpoint_blocks,
             output_scale_init=args.output_scale_init,
+            use_time_emb=args.use_ot_cfm,
         ).to(device)
+    ot_cfm_wrapper = OTCFMRefiner(model, max_radius=args.max_radius, max_neighbors=args.max_neighbors) if args.use_ot_cfm else None
+    base_inter_loss_fn = RNABaseInteractionLoss().to(device) if args.w_base_inter > 0.0 else None
     n_params = sum(p.numel() for p in model.parameters())
     print(f"[{args.exp_name}] Backbone={args.backbone} | Model params: {n_params/1e6:.2f}M | extra_dim={extra_dim}", flush=True)
 
@@ -445,6 +492,7 @@ def main() -> None:
         else None
     )
     rb_loss_fn = RNARigidBodyLoss(
+        template_source=args.template_source,
         w_base_rb=2.0, w_ribose_rb=3.0, w_phos_rb=3.0,
         w_bond=6.0, w_angle=6.0, w_clash=4.0,
         bond_tol_a=args.rb_bond_tol,
@@ -550,96 +598,125 @@ def main() -> None:
                 pos, b_idx, max_radius=args.max_radius, max_neighbors=args.max_neighbors, static_edge_index=static_e
             )
 
-            with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-                pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
-            if args.conf_gate_strength > 0.0:
-                pl_tr = batch["atom_plddt"].to(device, non_blocking=True)
-                hc_tr = batch["has_confidence"].to(device, non_blocking=True)[b_idx]
-                g_tr = 1.0 - float(args.conf_gate_strength) * torch.relu((pl_tr - 0.85) / 0.15).clamp(0.0, 1.0)
-                g_tr = torch.where(hc_tr > 0.5, g_tr, torch.ones_like(g_tr))
-                pred_disp = pred_disp * g_tr.unsqueeze(-1)
-
-            pos_ref = pos + pred_disp
-            flex_w = compute_flexibility_weights(
-                b_idx,
-                mode=args.flex_weight_mode,
-                atom_plddt=batch["atom_plddt"].to(device, non_blocking=True),
-                has_confidence=batch["has_confidence"].to(device, non_blocking=True),
-                unpaired_mask=batch["unpaired_atom"].to(device, non_blocking=True),
-            )
-            l_shift, _ = shift_loss_fn(pred_disp, gt_disp, tmask, b_idx, weights=flex_w)
-
-            if args.representation == "r2":
-                all_pos_pred = batch["all_pos_pred"].to(device, non_blocking=True)
-                all_pos_gt = batch["all_pos_gt"].to(device, non_blocking=True)
-                all_tmask = batch["all_target_mask"].to(device, non_blocking=True)
-                all_b_idx = batch["all_batch"].to(device, non_blocking=True)
-                pos_all_ref = reconstruct_r2_to_all_atom(
-                    init_all_pos=all_pos_pred,
-                    refined_r2_pos=pos_ref,
-                    r2_to_all_idx=batch["r2_to_all_idx"].to(device, non_blocking=True),
-                    atom_name_id=batch["all_atom_name_id"].to(device, non_blocking=True),
-                    residue_index=batch["all_residue_index"].to(device, non_blocking=True),
-                    residue_type_id=rtype_s,
-                    chain_batch_res=batch["res_batch"].to(device, non_blocking=True),
-                )
-                clash_edges = build_dynamic_edges_gpu(pos_all_ref.detach(), all_b_idx, max_radius=2.75, max_neighbors=32)
-                l_all_bond = rb_loss_fn._bond_loss(
-                    pos_all_ref,
-                    batch["all_bond_index"].to(device, non_blocking=True),
-                    batch["all_ideal_bond_length"].to(device, non_blocking=True),
-                )
-                l_all_angle = rb_loss_fn._angle_loss(
-                    pos_all_ref,
-                    batch["all_angle_triplets"].to(device, non_blocking=True),
-                    batch["all_angle_type_id"].to(device, non_blocking=True),
-                )
-                l_all_clash = rb_loss_fn._clash_loss(
-                    pos_all_ref, clash_edges, batch["all_clash_exclusion_index"].to(device, non_blocking=True)
-                )
-                l_all_shift, _ = shift_loss_fn(pos_all_ref - all_pos_pred, all_pos_gt - all_pos_pred, all_tmask, all_b_idx)
-                l_shift = 0.6 * l_shift + 0.4 * l_all_shift
-                l_rb_core, _ = rb_loss_fn(
-                    pos_ref,
-                    res_type_id=rtype_s,
-                    ribose_atom_idx=batch["ribose_atom_idx"].to(device, non_blocking=True),
-                    r2_mode=True,
-                )
-                l_rb = (
-                    l_rb_core
-                    + rb_loss_fn.w_bond * l_all_bond
-                    + rb_loss_fn.w_angle * l_all_angle
-                    + rb_loss_fn.w_clash * l_all_clash
-                )
+            if ot_cfm_wrapper is not None:
+                gpu_batch = {k: v.to(device, non_blocking=True) if isinstance(v, torch.Tensor) else v for k, v in batch.items()}
+                with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                    loss, cfm_m = ot_cfm_wrapper.training_loss(
+                        gpu_batch, shift_loss_fn=shift_loss_fn, rb_loss_fn=rb_loss_fn, beta_rb=cur_beta_rb
+                    )
+                l_shift = cfm_m["cfm_vel"]
+                l_rb = cfm_m["cfm_rb"]
+                l_dist_val = 0.0
             else:
-                rb_edges = build_dynamic_edges_gpu(pos_ref.detach(), b_idx, max_radius=2.75, max_neighbors=32)
-                l_rb, _ = rb_loss_fn(
-                    pos_ref,
-                    res_type_id=rtype_s,
-                    base_atom_idx=batch["base_atom_idx"].to(device, non_blocking=True),
-                    ribose_atom_idx=batch["ribose_atom_idx"].to(device, non_blocking=True),
-                    phos_atom_idx=batch["phos_atom_idx"].to(device, non_blocking=True),
-                    r2_mode=False,
-                    bond_index=batch["bond_index"].to(device, non_blocking=True),
-                    ideal_bond_length=batch["ideal_bond_length"].to(device, non_blocking=True),
-                    angle_triplets=batch["angle_triplets"].to(device, non_blocking=True),
-                    angle_type_id=batch["angle_type_id"].to(device, non_blocking=True),
-                    edge_index=rb_edges,
-                    clash_exclusion_index=batch["clash_exclusion_index"].to(device, non_blocking=True),
-                )
-            loss = l_shift + cur_beta_rb * l_rb
-            l_dist_val = 0.0
-            if dist_loss_fn is not None:
-                l_dist, _ = dist_loss_fn(
-                    pos_ref,
-                    batch["pos_gt"].to(device, non_blocking=True),
-                    tmask,
-                    batch["residue_index"].to(device, non_blocking=True),
+                with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                    if hasattr(model, "meso_blocks"):
+                        pred_disp = model(
+                            pos, z, aid, rtype_a, edge_index, b_idx,
+                            extra_node_feat=extra,
+                            residue_index=batch["residue_index"].to(device, non_blocking=True),
+                            res_batch=batch["res_batch"].to(device, non_blocking=True),
+                        )
+                    else:
+                        pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
+                if args.conf_gate_strength > 0.0:
+                    pl_tr = batch["atom_plddt"].to(device, non_blocking=True)
+                    hc_tr = batch["has_confidence"].to(device, non_blocking=True)[b_idx]
+                    g_tr = 1.0 - float(args.conf_gate_strength) * torch.relu((pl_tr - 0.85) / 0.15).clamp(0.0, 1.0)
+                    g_tr = torch.where(hc_tr > 0.5, g_tr, torch.ones_like(g_tr))
+                    pred_disp = pred_disp * g_tr.unsqueeze(-1)
+
+                pos_ref = pos + pred_disp
+                flex_w = compute_flexibility_weights(
                     b_idx,
-                    pos_init=pos,
+                    mode=args.flex_weight_mode,
+                    atom_plddt=batch["atom_plddt"].to(device, non_blocking=True),
+                    has_confidence=batch["has_confidence"].to(device, non_blocking=True),
+                    unpaired_mask=batch["unpaired_atom"].to(device, non_blocking=True),
                 )
-                loss = loss + args.w_dist * l_dist
-                l_dist_val = float(l_dist.item())
+                l_shift, _ = shift_loss_fn(pred_disp, gt_disp, tmask, b_idx, weights=flex_w)
+
+                if args.representation == "r2":
+                    all_pos_pred = batch["all_pos_pred"].to(device, non_blocking=True)
+                    all_pos_gt = batch["all_pos_gt"].to(device, non_blocking=True)
+                    all_tmask = batch["all_target_mask"].to(device, non_blocking=True)
+                    all_b_idx = batch["all_batch"].to(device, non_blocking=True)
+                    pos_all_ref = reconstruct_r2_to_all_atom(
+                        init_all_pos=all_pos_pred,
+                        refined_r2_pos=pos_ref,
+                        r2_to_all_idx=batch["r2_to_all_idx"].to(device, non_blocking=True),
+                        atom_name_id=batch["all_atom_name_id"].to(device, non_blocking=True),
+                        residue_index=batch["all_residue_index"].to(device, non_blocking=True),
+                        residue_type_id=rtype_s,
+                        chain_batch_res=batch["res_batch"].to(device, non_blocking=True),
+                    )
+                    clash_edges = build_dynamic_edges_gpu(pos_all_ref.detach(), all_b_idx, max_radius=2.75, max_neighbors=32)
+                    l_all_bond = rb_loss_fn._bond_loss(
+                        pos_all_ref,
+                        batch["all_bond_index"].to(device, non_blocking=True),
+                        batch["all_ideal_bond_length"].to(device, non_blocking=True),
+                    )
+                    l_all_angle = rb_loss_fn._angle_loss(
+                        pos_all_ref,
+                        batch["all_angle_triplets"].to(device, non_blocking=True),
+                        batch["all_angle_type_id"].to(device, non_blocking=True),
+                    )
+                    l_all_clash = rb_loss_fn._clash_loss(
+                        pos_all_ref, clash_edges, batch["all_clash_exclusion_index"].to(device, non_blocking=True)
+                    )
+                    l_all_shift, _ = shift_loss_fn(pos_all_ref - all_pos_pred, all_pos_gt - all_pos_pred, all_tmask, all_b_idx)
+                    l_shift = 0.6 * l_shift + 0.4 * l_all_shift
+                    l_rb_core, _ = rb_loss_fn(
+                        pos_ref,
+                        res_type_id=rtype_s,
+                        ribose_atom_idx=batch["ribose_atom_idx"].to(device, non_blocking=True),
+                        r2_mode=True,
+                    )
+                    l_rb = (
+                        l_rb_core
+                        + rb_loss_fn.w_bond * l_all_bond
+                        + rb_loss_fn.w_angle * l_all_angle
+                        + rb_loss_fn.w_clash * l_all_clash
+                    )
+                else:
+                    rb_edges = build_dynamic_edges_gpu(pos_ref.detach(), b_idx, max_radius=2.75, max_neighbors=32)
+                    l_rb, _ = rb_loss_fn(
+                        pos_ref,
+                        res_type_id=rtype_s,
+                        base_atom_idx=batch["base_atom_idx"].to(device, non_blocking=True),
+                        ribose_atom_idx=batch["ribose_atom_idx"].to(device, non_blocking=True),
+                        phos_atom_idx=batch["phos_atom_idx"].to(device, non_blocking=True),
+                        r2_mode=False,
+                        bond_index=batch["bond_index"].to(device, non_blocking=True),
+                        ideal_bond_length=batch["ideal_bond_length"].to(device, non_blocking=True),
+                        angle_triplets=batch["angle_triplets"].to(device, non_blocking=True),
+                        angle_type_id=batch["angle_type_id"].to(device, non_blocking=True),
+                        edge_index=rb_edges,
+                        clash_exclusion_index=batch["clash_exclusion_index"].to(device, non_blocking=True),
+                    )
+                loss = l_shift + cur_beta_rb * l_rb
+                l_dist_val = 0.0
+                if dist_loss_fn is not None:
+                    l_dist, _ = dist_loss_fn(
+                        pos_ref,
+                        batch["pos_gt"].to(device, non_blocking=True),
+                        tmask,
+                        batch["residue_index"].to(device, non_blocking=True),
+                        b_idx,
+                        pos_init=pos,
+                    )
+                    loss = loss + args.w_dist * l_dist
+                    l_dist_val = float(l_dist.item())
+                if base_inter_loss_fn is not None and args.representation == "r1":
+                    l_bi, _ = base_inter_loss_fn(
+                        pos_ref,
+                        batch["pos_gt"].to(device, non_blocking=True),
+                        aid,
+                        batch["residue_index"].to(device, non_blocking=True),
+                        rtype_s,
+                        target_mask=tmask,
+                        res_batch=batch["res_batch"].to(device, non_blocking=True),
+                    )
+                    loss = loss + args.w_base_inter * l_bi
             if not torch.isfinite(loss):
                 skipped_steps += 1
                 opt.zero_grad(set_to_none=True)
