@@ -1,0 +1,16 @@
+pdb	model	server	release	platform	seed	cpu	drift	deleted_internal	reason	input_sha256
+9BCI	raw_openmm	template	8.4.0	CPU	42	template		AP7@39 prev=38 external=2->1	No template found for residue 37 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	e09a2f31723ee98f0223f2882eb81092962b1cca02b970ac8fd2524b4340184f
+9BLM	raw_openmm	template	8.4.0	CPU	42	template		AP7@57 prev=56 external=2->1	No template found for residue 55 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	81a1cfc2c8b4f125cb57b476dfab23685be233ae82bdc51646a3de74c7272385
+9G4R	raw_openmm	template	8.4.0	CPU	42	template		CBV@3 prev=2 external=2->1	No template found for residue 1 (C).  The atoms and bonds in the residue match C, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	22fc510c02df360ab7b9366ddf8ffde999c99379946240d9e186393165b38fdc
+9KGG	raw_openmm	NaN	8.4.0	CPU	42	ok	0.1326			5ced613ad9b6091d0e984b8f9e71d56c7a37655a37ba332f5f4ab0c15ece8141
+9KGG	raw_openmm	NaN	8.4.0	CPU	43	ok	0.1344			5ced613ad9b6091d0e984b8f9e71d56c7a37655a37ba332f5f4ab0c15ece8141
+9KGG	raw_openmm	NaN	8.4.0	CPU	44	ok	0.1244			5ced613ad9b6091d0e984b8f9e71d56c7a37655a37ba332f5f4ab0c15ece8141
+9BCI	abrefine_1step_openmm	template	8.4.0	CPU	42	template		AP7@39 prev=38 external=2->1	No template found for residue 37 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	3503d927e4a5eee6e5911c3694f0cf6a9166c1310a65788e37c21bcf565fcc48
+9BLM	abrefine_1step_openmm	template	8.4.0	CPU	42	template		AP7@57 prev=56 external=2->1	No template found for residue 55 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	b7ce5d740370013706e9a7988bf02b499579a2989c1f5208ddbade44ee9ec70e
+9EWW	abrefine_1step_openmm	NaN	8.4.0	CPU	42	ok	0.1295			e48b863b677662fe1b33a7267529dabe4b65d9bddfed6c126d0f91f12d488452
+9EWW	abrefine_1step_openmm	NaN	8.4.0	CPU	43	ok	0.1269			e48b863b677662fe1b33a7267529dabe4b65d9bddfed6c126d0f91f12d488452
+9EWW	abrefine_1step_openmm	NaN	8.4.0	CPU	44	ok	0.1276			e48b863b677662fe1b33a7267529dabe4b65d9bddfed6c126d0f91f12d488452
+9G4R	abrefine_1step_openmm	template	8.4.0	CPU	42	template		CBV@3 prev=2 external=2->1	No template found for residue 1 (C).  The atoms and bonds in the residue match C, but the set of externally bonded atoms is missing 1 O atom.  Is the chain missing a terminal capping group?	6173b8582cf6ae3f2f2a23e6636786d3a6583ac1001f62277c75a202e7c7e620
+9G7C	abrefine_1step_openmm	NaN	8.4.0	CPU	42	ok	0.0428			f0a63f9d53daba001bdf514d90756bd5fb2be03b48ec182b58650873a0894907
+9G7C	abrefine_1step_openmm	NaN	8.4.0	CPU	43	ok	0.1289			f0a63f9d53daba001bdf514d90756bd5fb2be03b48ec182b58650873a0894907
+9G7C	abrefine_1step_openmm	NaN	8.4.0	CPU	44	ok	0.0			f0a63f9d53daba001bdf514d90756bd5fb2be03b48ec182b58650873a0894907

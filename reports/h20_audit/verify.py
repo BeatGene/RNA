@@ -10,7 +10,7 @@ from provenance import atoms, rmsd, OLD, read, R, PURE, HYBRID, OM, boot, pvalue
 folder=out/(out/'cache/latest').read_text().strip()
 data=json.loads((folder/'evidence.json').read_text())
 sys.path.insert(0,str(R.parent))
-from abrefine_rna.evaluation.evaluate_suite import compute_all_atom_rmsd_from_cifs
+from legacy_rmsd import compute_all_atom_rmsd_from_cifs
 from compare_c3_mapping import leading_gtp,measure,backbone_ids
 
 def ost_pairs(record, x, y, skip_first):

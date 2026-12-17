@@ -273,11 +273,14 @@ def main() -> None:
         w.writeheader()
         w.writerows(results)
 
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    (args.out_dir / "relax_summary.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     ok_recs = [r for r in results if r["status"] == "ok"]
     summary = {
         "n_total": len(results),
         "n_ok": len(ok_recs),
         "nsteps": args.nsteps,
+        "ok_mean_sec": float(np.mean([r["elapsed_sec"] for r in ok_recs])) if ok_recs else None,
         "workers": args.workers,
         "wall_clock_total_sec": round(time.perf_counter() - t_all, 2),
         "per_rna_mean_sec": round(float(np.mean([r["elapsed_sec"] for r in results])), 2),

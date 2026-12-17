@@ -21,3 +21,15 @@ bash scripts/h20_audit.sh refresh
 ```
 
 在另一窗口查看本机进度可执行 `tail -f "$(ls -t reports/h20_audit/cache/verify-*.log | head -1)"`。任务结束以退出状态和报告计数为准。断线的 raw.part 不能用作证据，重新 refresh 将创建新快照。详见[本地审核](../reports/local_audit/README.md)和[服务器审核](../reports/h20_audit/RESULTS.md)。
+
+## 独立的 CPU 复核命令
+
+```bash
+# 当前 Mac 的临时依赖在 /private/tmp 下，重启后可在独立环境安装对应发行版
+PYTHONPATH=/private/tmp/rna_audit_1218 "$HOME/anaconda3/bin/python" -B reports/h20_audit/check_split.py
+"$HOME/anaconda3/bin/python" -B reports/h20_audit/sensitivity.py
+PYTHONPATH=/private/tmp/rna_audit_1218 "$HOME/anaconda3/bin/python" -B -m unittest abrefine_rna.tests.test_split_review abrefine_rna.tests.test_audit_evaluator
+PYTHONPATH=/private/tmp/rna_openmm_840_audit "$HOME/anaconda3/envs/RL/bin/python" -B reports/h20_audit/replay_openmm.py
+```
+
+最后一条要求 OpenMM 8.4.0、NumPy 和原始脚本的匹配版本。仅排查错误，不写入正式实验目录，复跑会更新本机诊断表。详情见[记录与局限](../reports/h20_audit/RESULTS.md)。

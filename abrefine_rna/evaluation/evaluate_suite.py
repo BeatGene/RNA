@@ -23,6 +23,8 @@ Supports:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import uuid
 import csv
 import json
 import math
@@ -139,7 +141,7 @@ def _parse_cif_line(line: str) -> List[str]:
     return tokens
 
 
-def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None) -> List[Dict[str, np.ndarray]]:
+def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None, strict: bool = False) -> List[Dict[str, np.ndarray]]:
     """Pure-Python fast mmCIF _atom_site parser returning ordered residues as {atom_name: xyz} dicts (heavy atoms only)."""
     tags: List[str] = []
     in_atom_site = False
@@ -236,82 +238,66 @@ def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None
             chosen = chains_by_label[chain_name]
         elif chain_name in chains_by_auth:
             chosen = chains_by_auth[chain_name]
-    if chosen is None and chains_by_label:
+    if chosen is None and not strict and chains_by_label:
         chosen = max(chains_by_label.values(), key=len)
     if not chosen:
         return []
     return list(chosen.values())
 
 
-def compute_all_atom_rmsd_from_cifs(
-    model_cif: Path,
-    native_cif: Path,
-    ost_std: Optional[Dict] = None,
-) -> Tuple[Optional[float], int]:
-    """Compute FP64 all-heavy-atom Kabsch RMSD between model_cif and native_cif.
+def aligned_coordinates(model_cif, native_cif, ost_std, atom_filter=None):
+    """Return all aligned chains for ONE joint fit. Reject ambiguous residue offsets."""
+    mapping = ost_std.get("chain_mapping") or {}
+    records = ost_std.get("aln") or []
+    if not mapping or len(mapping) != len(records) or len(set(mapping.values())) != len(mapping):
+        return None
+    seen = set()
+    model, reference = [], []
+    for record in records:
+        if not isinstance(record, str) or record.count(">") != 2:
+            return None
+        ref, mdl = [block.strip().splitlines() for block in record.split(">")[1:]]
+        if len(ref) < 2 or len(mdl) < 2 or not ref[0].startswith("reference:"):
+            return None
+        chain = ref[0].split(":", 1)[1]
+        if chain in seen or chain not in mapping or mdl[0] != "model:" + mapping[chain]:
+            return None
+        seen.add(chain)
+        rseq, mseq = ("".join(lines[1:]) for lines in (ref, mdl))
+        if len(rseq) != len(mseq):
+            return None
+        residues = []
+        for path, name, seq in ((native_cif, chain, rseq), (model_cif, mapping[chain], mseq)):
+            chain_res = _extract_chain_residues_cif(path, name, strict=True)
+            n = len(seq.replace("-", ""))
+            if not n or len(chain_res) != n:
+                return None
+            residues.append(iter(chain_res))
+        n_before = len(model)
+        for r, m in zip(rseq, mseq):
+            ra = next(residues[0]) if r != "-" else None
+            ma = next(residues[1]) if m != "-" else None
+            if ra is None or ma is None:
+                continue
+            for atom in sorted(ra.keys() & ma.keys()):
+                if atom_filter is None or atom_filter(atom, ra, ma):
+                    model.append(ma[atom])
+                    reference.append(ra[atom])
+        if len(model) == n_before:
+            return None
+    return np.asarray(model), np.asarray(reference)
 
-    Uses OST's chain_mapping and pairwise fasta alignment `aln` when available so
-    residue correspondence matches OpenStructure exactly.
-    """
-    if not model_cif.is_file() or not native_cif.is_file():
+
+def compute_all_atom_rmsd_from_cifs(model_cif: Path, native_cif: Path,
+                                    ost_std: Optional[Dict] = None) -> Tuple[Optional[float], int]:
+    """Fit all mapped chains together. Missing or inconsistent alignments have no score."""
+    if not ost_std or not model_cif.is_file() or not native_cif.is_file():
         return None, 0
-    ref_chain = None
-    mdl_chain = None
-    aln_ref = None
-    aln_mdl = None
-    if ost_std and isinstance(ost_std.get("chain_mapping"), dict) and ost_std["chain_mapping"]:
-        ref_chain, mdl_chain = next(iter(ost_std["chain_mapping"].items()))
-        aln_list = ost_std.get("aln") or []
-        if aln_list and isinstance(aln_list[0], str):
-            lines = [ln.strip() for ln in aln_list[0].splitlines() if ln.strip()]
-            seqs = []
-            cur = []
-            for ln in lines:
-                if ln.startswith(">"):
-                    if cur:
-                        seqs.append("".join(cur))
-                        cur = []
-                else:
-                    cur.append(ln)
-            if cur:
-                seqs.append("".join(cur))
-            if len(seqs) >= 2:
-                aln_ref, aln_mdl = seqs[0], seqs[1]
-
-    ref_res = _extract_chain_residues_cif(native_cif, ref_chain)
-    mdl_res = _extract_chain_residues_cif(model_cif, mdl_chain)
-    if not ref_res or not mdl_res:
+    coords = aligned_coordinates(model_cif, native_cif, ost_std)
+    if coords is None:
         return None, 0
-
-    pairs: List[Tuple[int, int]] = []
-    if aln_ref and aln_mdl and len(aln_ref) == len(aln_mdl):
-        ri = 0
-        mi = 0
-        for cr, cm in zip(aln_ref, aln_mdl):
-            has_r = cr != "-"
-            has_m = cm != "-"
-            if has_r and has_m and ri < len(ref_res) and mi < len(mdl_res):
-                pairs.append((ri, mi))
-            if has_r:
-                ri += 1
-            if has_m:
-                mi += 1
-    else:
-        n = min(len(ref_res), len(mdl_res))
-        pairs = [(i, i) for i in range(n)]
-
-    p_coords = []
-    q_coords = []
-    for ri, mi in pairs:
-        ra = ref_res[ri]
-        ma = mdl_res[mi]
-        for atom_name in sorted(ra.keys() & ma.keys()):
-            q_coords.append(ra[atom_name])
-            p_coords.append(ma[atom_name])
-    if len(p_coords) < 3:
-        return None, len(p_coords)
-    rmsd = kabsch_rmsd_fp64(np.stack(p_coords, axis=0), np.stack(q_coords, axis=0))
-    return rmsd, len(p_coords)
+    n = len(coords[0])
+    return (kabsch_rmsd_fp64(*coords) if n >= 3 else None), n
 
 
 def run_ost_command(
@@ -322,15 +308,20 @@ def run_ost_command(
     extra_flags: Sequence[str],
     timeout: int = 600,
 ) -> Optional[Dict]:
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    inputs = dict(model=digest(model_cif), native=digest(native_cif),
+                  binary=str(ost_bin), flags=[*OST_BASE_FLAGS, *extra_flags])
     if out_json.is_file():
         try:
             data = json.loads(out_json.read_text(encoding="utf-8"))
-            if data.get("status") == "SUCCESS":
+            if data.get("status") == "SUCCESS" and data.get("_audit_inputs") == inputs:
                 return data
-        except Exception:
+        except (ValueError, OSError):
             pass
     out_json.parent.mkdir(parents=True, exist_ok=True)
-    tmp_json = out_json.with_suffix(".tmp.json")
+    tmp_json = out_json.with_suffix(f".{uuid.uuid4().hex}.tmp.json")
     cmd = [
         ost_bin,
         "compare-structures",
@@ -343,16 +334,40 @@ def run_ost_command(
         *OST_BASE_FLAGS,
         *extra_flags,
     ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=timeout)
-    if res.returncode == 0 and tmp_json.is_file():
-        tmp_json.replace(out_json)
-        try:
-            return json.loads(out_json.read_text(encoding="utf-8"))
-        except Exception:
+    try:
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=timeout)
+        if res.returncode or not tmp_json.is_file():
             return None
-    if tmp_json.is_file():
-        tmp_json.unlink()
-    return None
+        data = json.loads(tmp_json.read_text(encoding="utf-8"))
+        if data.get("status") != "SUCCESS":
+            return None
+        data["_audit_inputs"] = inputs
+        tmp_json.write_text(json.dumps(data), encoding="utf-8")
+        tmp_json.replace(out_json)
+        return data
+    except (ValueError, subprocess.TimeoutExpired):
+        return None
+    finally:
+        tmp_json.unlink(missing_ok=True)
+
+
+def _read_explicit_cache(path, model, native, binary, flags):
+    # Legacy reuse is opt-in. Never write to the external source.
+    if not path or not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    if data.get("status") != "SUCCESS":
+        return None
+    if "_audit_inputs" in data:
+        expected = dict(model=hashlib.sha256(model.read_bytes()).hexdigest(),
+                        native=hashlib.sha256(native.read_bytes()).hexdigest(),
+                        binary=str(binary), flags=[*OST_BASE_FLAGS, *flags])
+        if data["_audit_inputs"] != expected:
+            return None
+    return data
 
 
 def score_one_structure(
@@ -363,10 +378,14 @@ def score_one_structure(
     reuse_std_json: Optional[Path] = None,
     reuse_ns_json: Optional[Path] = None,
 ) -> Dict:
-    std_path = reuse_std_json if (reuse_std_json and reuse_std_json.is_file()) else (cache_dir / "standard.json")
-    ns_path = reuse_ns_json if (reuse_ns_json and reuse_ns_json.is_file()) else (cache_dir / "no_stereo.json")
+    def load(path, name, flags):
+        reused = _read_explicit_cache(path, model_cif, native_cif, ost_bin, flags)
+        if reused:
+            return reused, "external_verified" if "_audit_inputs" in reused else "external_unverified"
+        scored = run_ost_command(ost_bin, model_cif, native_cif, cache_dir / name, flags)
+        return scored or {}, "local" if scored else "failed"
 
-    std = run_ost_command(ost_bin, model_cif, native_cif, std_path, SCORE_FLAGS["standard"]) or {}
+    std, std_source = load(reuse_std_json, "standard.json", SCORE_FLAGS["standard"])
     # Fallback runs if any core metric missing
     for mode, fields in FALLBACK_FIELDS.items():
         if any(finite(std.get(f)) is None for f in fields):
@@ -380,9 +399,7 @@ def score_one_structure(
                         if k not in std and k in fb:
                             std[k] = fb[k]
 
-    ns = run_ost_command(
-        ost_bin, model_cif, native_cif, ns_path, ["--lddt", "--lddt-no-stereochecks"]
-    ) or {}
+    ns, ns_source = load(reuse_ns_json, "no_stereo.json", ["--lddt", "--lddt-no-stereochecks"])
 
     all_atom_rmsd, matched_atoms = compute_all_atom_rmsd_from_cifs(model_cif, native_cif, std)
 
@@ -397,9 +414,12 @@ def score_one_structure(
         "c3_rmsd": finite(std.get("rmsd")),
         "all_atom_rmsd": finite(all_atom_rmsd),
         "matched_heavy_atoms": matched_atoms,
-        "n_clashes": len(std.get("model_clashes") or []),
-        "n_bad_bonds": len(std.get("model_bad_bonds") or []),
-        "n_bad_angles": len(std.get("model_bad_angles") or []),
+        "aa_alignment": "joint_mapped_chains" if matched_atoms else "unresolved",
+        "standard_source": std_source,
+        "ns_source": ns_source,
+        "n_clashes": len(std["model_clashes"]) if isinstance(std.get("model_clashes"), list) else None,
+        "n_bad_bonds": len(std["model_bad_bonds"]) if isinstance(std.get("model_bad_bonds"), list) else None,
+        "n_bad_angles": len(std["model_bad_angles"]) if isinstance(std.get("model_bad_angles"), list) else None,
     }
 
 
@@ -442,12 +462,13 @@ def summarize_group(
     group_label: str,
 ) -> List[Dict]:
     summary_rows: List[Dict] = []
-    clashes_med = statistics.median([r["n_clashes"] for r in model_rows]) if model_rows else None
-    bonds_med = statistics.median([r["n_bad_bonds"] for r in model_rows]) if model_rows else None
-    angles_med = statistics.median([r["n_bad_angles"] for r in model_rows]) if model_rows else None
-    clashes_mean = statistics.mean([r["n_clashes"] for r in model_rows]) if model_rows else None
-    bonds_mean = statistics.mean([r["n_bad_bonds"] for r in model_rows]) if model_rows else None
-    angles_mean = statistics.mean([r["n_bad_angles"] for r in model_rows]) if model_rows else None
+    violation_keys = ("n_clashes", "n_bad_bonds", "n_bad_angles")
+    complete = [r for r in model_rows if all(r.get(k) is not None for k in violation_keys)]
+    affected = sum(any(r[k] > 0 for k in violation_keys) for r in complete)
+    clashes_med, bonds_med, angles_med = (
+        statistics.median(r[k] for r in complete) if complete else None for k in violation_keys)
+    clashes_mean, bonds_mean, angles_mean = (
+        statistics.mean(r[k] for r in complete) if complete else None for k in violation_keys)
 
     for metric, higher_better in METRIC_HIGHER_BETTER.items():
         paired_before = []
@@ -491,6 +512,8 @@ def summarize_group(
             "improved": improved,
             "tied": tied,
             "worsened": worsened,
+            "n_stereo_scored": len(complete),
+            "n_any_violation": affected if complete else None,
             "clashes_med": clashes_med,
             "bonds_med": bonds_med,
             "angles_med": angles_med,
@@ -550,6 +573,15 @@ def main() -> None:
 
     models = list(dict.fromkeys(["input", *args.models, *extra_dirs.keys()]))
 
+    statuses = {}
+    for name, directory in extra_dirs.items():
+        summary = directory / "relax_summary.json"
+        if summary.is_file():
+            records = json.loads(summary.read_text())
+            statuses[name] = {row["pdb_id"].upper(): row["status"] for row in records}
+            if len(statuses[name]) != len(records):
+                raise ValueError(f"Duplicate target in {summary}")
+
     # Discover targets
     pdb_dirs = {p.name.upper(): p for p in sorted(args.structures_dir.iterdir()) if p.is_dir()}
     if manifest is not None:
@@ -593,7 +625,8 @@ def main() -> None:
     def _run(task):
         pid, length, m, mcif, ncif, cdir, rstd, rns = task
         res = score_one_structure(args.ost_bin, mcif, ncif, cdir, rstd, rns)
-        return {"pdb_id": pid, "length": length, "model": m, **res}
+        status = statuses[m].get(pid, "missing_record") if m in statuses else "untracked"
+        return {"pdb_id": pid, "length": length, "model": m, "run_status": status, **res}
 
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(_run, t) for t in tasks]
@@ -612,6 +645,10 @@ def main() -> None:
     for m in models:
         mrows = [r for r in per_target_rows if r["model"] == m]
         overall_rows.extend(summarize_group(mrows, input_by_pdb, m, "all"))
+
+        if m in statuses:
+            success = [r for r in mrows if r["run_status"] == "ok"]
+            stratified_rows.extend(summarize_group(success, input_by_pdb, m, "run_success"))
 
         # Length-stratified
         for label, lo, hi in LENGTH_BINS:
@@ -659,6 +696,10 @@ def main() -> None:
 
     compact_json = {
         "n_targets": len(target_ids),
+        "run_counts": {name: {"attempted": len(target_ids),
+                              "ok": sum(records.get(pid) == "ok" for pid in target_ids),
+                              "missing_record": sum(pid not in records for pid in target_ids)}
+                       for name, records in statuses.items()},
         "models": models,
         "manifest": str(args.manifest) if args.manifest else None,
         "overall": overall_rows,
