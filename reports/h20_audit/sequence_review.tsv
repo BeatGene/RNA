@@ -1,0 +1,171 @@
+split	pdb_id	length	best_train_pdb	best_train_len	max_global_id	max_containment_id	max_lev_sim	exact_match	substring_match	overlap_reason	is_overlap	best_lev_pdb	substring_pdbs
+test_frozen	23JZ	35	4FNJ	35	0.7429	0.7429	0.7143	False	False		False	4FNJ	
+test_frozen	7SXP	22	2JYM	22	0.6364	0.6364	0.5484	False	False		False	6HYK	
+test_frozen	7WIA	50	6GZK	48	0.66	0.6875	0.6	False	False		False	1M5L	
+test_frozen	7WII	50	6GZK	48	0.64	0.6667	0.58	False	False		False	1M5L	
+test_frozen	7ZJ4	374	4FAQ	396	0.5152	0.5455	0.4953	False	False		False	4DS6	
+test_frozen	8BU8	354	2A64	417	0.5108	0.6017	0.5084	False	False		False	2A64	
+test_frozen	8HB8	55	3E5C	53	0.6	0.6226	0.5424	False	False		False	2MIY	
+test_frozen	8ITS	46	6D3P	45	0.6522	0.6667	0.6087	False	False		False	1F1T	
+test_frozen	8JHP	27	2N0R	26	0.6296	0.6538	0.5588	False	False		False	5LWJ	
+test_frozen	8K15	621	5J01	418	0.525	0.7799	0.517	False	True		False	5G2Y	
+test_frozen	8K7W	49	5OB3	69	0.6232	0.8776	0.6232	False	False		False	5OB3	
+test_frozen	8Q4O	23	1MFK	23	0.6087	0.6087	0.5556	False	False		False	1F6X	
+test_frozen	8Q6N	46	1A9L	38	0.6087	0.7368	0.6087	False	True		False	1A9L	
+test_frozen	8QO2	222	6WLT	231	0.5281	0.5495	0.518	False	False		False	6WLL	
+test_frozen	8QO3	118	6DLQ	107	0.5169	0.5701	0.4915	False	True		False	7LVA	
+test_frozen	8T5O	124	6WLJ	130	0.5385	0.5645	0.5242	False	True		False	3SUH	
+test_frozen	8UPT	71	7KJU	77	0.6234	0.6761	0.5844	False	False		False	7KJU	
+test_frozen	8UPY	72	3R4F	66	0.5972	0.6515	0.5658	False	False		False	3L0U	
+test_frozen	8V1H	75	7KJU	77	0.6234	0.64	0.5974	False	False		False	7KJU	
+test_frozen	8VCI	118	6XRZ	88	0.7034	0.9432	0.6695	False	False		False	6XRZ	
+test_frozen	8VT5	60	2MHI	53	0.55	0.6226	0.5526	False	False		False	2K4C	
+test_frozen	8XZO	53	5IEM	57	0.614	0.6604	0.5738	False	False		False	6VAR	
+test_frozen	8ZNQ	30	5KMZ	31	0.6129	0.6333	0.6	False	False		False	2O32	
+test_frozen	9BCI	50	2HUA	40	0.58	0.725	0.58	False	False		False	2HUA	
+test_frozen	9BLM	68	2NC1	67	0.5882	0.597	0.5882	False	False		False	1P5M	
+test_frozen	9BZC	89	2HOJ	83	0.573	0.6145	0.5281	False	False		False	4PQV	
+test_frozen	9C6J	495	4DS6	422	0.8424	0.9882	0.8323	False	True	global_id>=0.8;lev_sim>=0.8	True	4DS6	
+test_frozen	9DE7	58	5IEM	57	0.6207	0.6316	0.569	False	False		False	6W3M	
+test_frozen	9E74	255	4GXY	172	0.5137	0.7616	0.5294	False	True		False	4GXY	
+test_frozen	9E75	165	1U9S	161	0.5697	0.5839	0.5152	False	False		False	2N1Q	
+test_frozen	9ECQ	17	1KOS	17	0.6471	0.6471	0.6471	False	False		False	2KRP	
+test_frozen	9ELY	205	4GMA	210	0.5429	0.5561	0.5065	False	True		False	6WLT	
+test_frozen	9EOW	29	3GCA	33	0.6364	0.7241	0.6176	False	False		False	2RVO	
+test_frozen	9EWW	120	6N5O	126	0.5556	0.5833	0.5	False	False		False	1S9S	
+test_frozen	9FM4	25	2LK3	24	0.68	0.7083	0.68	False	False		False	4A4T	
+test_frozen	9FO8	29	5WQ1	23	0.7241	0.913	0.7241	False	False		False	5WQ1	
+test_frozen	9FO9	33	1TXS	38	0.6842	0.7879	0.6667	False	False		False	6VZC	
+test_frozen	9G4I	296	4FAU	398	0.7437	1.0	0.7437	False	True	exact_substring_cov>=0.60	True	4FAU	4DS6,4FAU
+test_frozen	9G4R	47	1A51	41	0.5745	0.6585	0.5319	False	False		False	1T28	
+test_frozen	9G7C	224	4C4Q	233	0.5365	0.558	0.5179	False	True		False	4R4V	
+test_frozen	9HRF	70	5OB3	69	0.5857	0.5942	0.5429	False	False		False	5IEM	
+test_frozen	9HRO	35	1B36	38	0.6579	0.7143	0.6571	False	False		False	1EBR	
+test_frozen	9IOS	19	1U2A	20	0.7	0.7368	0.6667	False	False		False	1QWA	
+test_frozen	9ISV	580	5G2Y	704	0.5028	0.6103	0.5085	False	False		False	5G2Y	
+test_frozen	9J4N	85	3CW5	77	0.6353	0.7013	0.6235	False	False		False	3CW5	
+test_frozen	9J4O	89	3A3A	90	0.6444	0.6517	0.6292	False	False		False	3CW5	
+test_frozen	9K9G	334	3BWP	412	0.5194	0.6407	0.5218	False	False		False	3BWP	
+test_frozen	9K9K	249	4C4Q	233	0.5141	0.5494	0.502	False	False		False	4P8Z	
+test_frozen	9KGG	267	4GMA	210	0.5169	0.6571	0.5056	False	False		False	6WLT	
+test_frozen	9L8F	57	1F1T	38	0.5614	0.8421	0.5789	False	False		False	1F1T	
+test_frozen	9LEC	378	6WLS	388	0.518	0.5317	0.4905	False	False		False	4DS6	
+test_frozen	9LEL	476	4DS6	422	0.5378	0.6066	0.5084	False	False		False	6T3N	
+test_frozen	9LKE	70	1Y27	68	0.6571	0.6765	0.6429	False	False		False	1Y27	
+test_frozen	9M79	520	4E8M	394	0.5115	0.6751	0.5115	False	True		False	4E8N	
+test_frozen	9MFH	76	2N8V	70	0.5921	0.6429	0.5618	False	False		False	4LVV	
+test_frozen	9MQT	332	6WLS	388	0.4845	0.5663	0.4845	False	False		False	6WLS	
+test_frozen	9NAM	129	3SUH	101	0.5271	0.6733	0.5271	False	True		False	3SUH	
+test_frozen	9OBM	73	2N6W	68	0.5753	0.6176	0.5616	False	False		False	2KZL	
+test_frozen	9OD4	23	5N5C	19	0.6522	0.7895	0.6087	False	False		False	5N5C	
+test_frozen	9QTJ	481	4DS6	422	0.8358	0.9526	0.8191	False	True	global_id>=0.8;lev_sim>=0.8	True	3BWP	
+test_frozen	9QZJ	19	1LC6	24	0.7083	0.8947	0.7083	False	False		False	1LC6	
+test_frozen	9SY8	14	1WTS	14	0.7857	0.7857	0.7857	False	False		False	283D	
+test_frozen	9UUG	59	2KE6	48	0.7797	0.9583	0.7797	False	False		False	2KE6	
+test_frozen	9UW0	65	3LA5	71	0.6197	0.6769	0.6197	False	False		False	3LA5	
+test_frozen	9W1L	26	2M24	29	0.6552	0.7308	0.6538	False	False		False	2K66	
+test_frozen	9X6B	201	4R4V	186	0.5323	0.5753	0.5274	False	False		False	1U9S	
+test_frozen	9Z6I	155	2N1Q	155	0.5226	0.5226	0.4968	False	False		False	6OL3	
+val_clean	7EOG	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EOH	49	2AU4	41	0.5918	0.7073	0.5918	False	False		False	1M5L	
+val_clean	7EOI	49	2AU4	41	0.5918	0.7073	0.5918	False	False		False	1M5L	
+val_clean	7EOJ	49	2AU4	41	0.5918	0.7073	0.5918	False	False		False	1M5L	
+val_clean	7EOK	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EOL	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EOM	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EON	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EOO	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EOP	48	1M5L	38	0.5833	0.7368	0.6042	False	False		False	1M5L	
+val_clean	7EXY	16	1KOS	17	0.6471	0.6875	0.7059	False	False		False	1KOS	
+val_clean	7FHI	20	2QH3	23	0.7391	0.85	0.7391	False	False		False	2QH3	
+val_clean	7FJ0	20	1QWA	21	0.7143	0.75	0.7143	False	False		False	1QWA	
+val_clean	7KUB	60	4OJI	54	0.6333	0.7037	0.5833	False	False		False	4OJI	
+val_clean	7KUC	16	1WTS	14	0.75	0.8571	0.6875	False	False		False	2MN0	
+val_clean	7KUD	13	1C0O	14	0.7857	0.8462	0.7143	False	False		False	1C0O	
+val_clean	7KVT	83	4TZX	71	0.7108	0.831	0.7108	False	False		False	4TZX	
+val_clean	7KVU	83	4TZX	71	0.7108	0.831	0.7108	False	False		False	4TZX	
+val_clean	7KVV	83	4TZX	71	0.7108	0.831	0.7108	False	False		False	4TZX	
+val_clean	7MKT	23	2K5Z	29	0.6207	0.7826	0.5862	False	False		False	2K5Z	
+val_clean	7MLW	128	5T83	95	0.5703	0.7684	0.5703	False	True		False	5U3G	
+val_clean	7PS8	23	1ANR	29	0.5517	0.6957	0.5484	False	False		False	6HYK	
+val_clean	7PTK	720	5G2Y	704	0.4944	0.5057	0.4667	False	True		False	5G2Y	
+val_clean	7PTQ	544	2A64	417	0.5092	0.6643	0.5055	False	True		False	2A64	
+val_clean	7PTS	558	2A64	417	0.4964	0.6643	0.5	False	False		False	2A64	
+val_clean	7Q48	22	6E7L	22	0.6818	0.6818	0.6	False	False		False	1AJU	
+val_clean	7Q6L	22	2QH3	23	0.6087	0.6364	0.6071	False	False		False	2NC0	
+val_clean	7QA2	22	4A4U	22	0.6364	0.6364	0.5714	False	False		False	2NC0	
+val_clean	7QDU	552	6WLS	388	0.4928	0.701	0.4982	False	False		False	6WLS	
+val_clean	7RWR	38	1YSV	27	0.6579	0.9259	0.6579	False	False		False	1YSV	
+val_clean	7SAM	171	4GXY	172	0.5291	0.5322	0.5029	False	False		False	2NBX	
+val_clean	7SHX	94	5U3G	85	0.5426	0.6	0.5294	False	False		False	6UES	
+val_clean	7UGA	43	2KPV	34	0.6047	0.7647	0.5814	False	False		False	2KPV	
+val_clean	7UMC	70	2N6W	68	0.5714	0.5882	0.5429	False	False		False	2N6X	
+val_clean	7UMD	40	2LHP	37	0.65	0.7027	0.6279	False	False		False	1CQ5	
+val_clean	7UME	28	2L5Z	26	0.7143	0.7692	0.6429	False	False		False	2GV3	
+val_clean	7UQ6	86	6JXM	97	0.7526	0.8488	0.7629	False	False		False	6JXM	
+val_clean	7URI	90	6JXM	97	0.5876	0.6333	0.5778	False	False		False	3L0U	
+val_clean	7URM	90	6JXM	97	0.5876	0.6333	0.5778	False	False		False	3L0U	
+val_clean	7UZ0	87	6JXM	97	0.7526	0.8391	0.7629	False	False		False	6JXM	
+val_clean	7V06	43	1CQ5	43	0.6047	0.6047	0.5581	False	False		False	1B36	
+val_clean	7V9E	68	2NC1	67	0.5882	0.597	0.5882	False	False		False	2NC1	
+val_clean	7VFT	23	2RRC	22	0.7391	0.7727	0.6522	False	True		False	1BN0	
+val_clean	7Y2B	13	6JJH	14	0.5714	0.6154	0.55	False	False		False	2O32	
+val_clean	8BTZ	238	3DHS	268	0.5373	0.605	0.542	False	True		False	4P8Z	
+val_clean	8BWT	26	2NCI	28	0.7143	0.7692	0.6786	False	False		False	2GIP	
+val_clean	8CLR	14	1RNG	12	0.7857	0.9167	0.7857	False	False		False	1RNG	
+val_clean	8CQ1	44	1FMN	35	0.6136	0.7714	0.5909	False	False		False	5KQE	
+val_clean	8FCS	71	4FEL	67	0.5915	0.6269	0.5393	False	False		False	3SD3	
+val_clean	8I43	19	1UUU	19	0.7368	0.7368	0.6842	False	False		False	2Y95	
+val_clean	8I44	19	1I3X	19	0.7895	0.7895	0.7619	False	False		False	1QWA	
+val_clean	8I45	19	1UUU	19	0.7368	0.7368	0.6842	False	False		False	2LBJ	
+val_clean	8I46	19	1QWA	21	0.7619	0.8421	0.7619	False	False		False	1QWA	
+val_clean	8S95	157	7LYF	139	0.6688	0.7554	0.6688	False	False		False	7LYF	
+val_clean	8SCF	30	2N6S	36	0.6111	0.7333	0.6	False	False		False	2LK3	
+val_clean	8SCH	68	2N8V	70	0.6	0.6176	0.5286	False	False		False	2N8V	
+val_clean	8SP9	153	7LYG	142	0.6993	0.7535	0.6928	False	True		False	7LYG	
+val_clean	8TJQ	440	5J01	418	0.5477	0.5766	0.5114	False	False		False	4E8M	
+val_clean	8TJV	417	5J01	418	0.5526	0.554	0.5132	False	False		False	4FB0	
+val_clean	8TJX	440	5J01	418	0.5477	0.5766	0.5114	False	False		False	4E8M	
+val_clean	8TNS	24	2K5Z	29	0.6207	0.75	0.5862	False	False		False	2K5Z	
+val_clean	8UYE	135	6N5N	125	0.5333	0.576	0.5333	False	False		False	6DLQ	
+val_clean	8UYG	135	6N5N	125	0.5333	0.576	0.5333	False	False		False	6DLQ	
+val_clean	8UYJ	135	6N5N	125	0.5333	0.576	0.5333	False	False		False	6DLQ	
+val_clean	8UYK	135	2QBZ	161	0.5528	0.6593	0.5259	False	True		False	6DLQ	
+val_clean	8UYL	135	2QBZ	161	0.5528	0.6593	0.5259	False	True		False	6DLQ	
+val_clean	8UYM	135	2QBZ	161	0.5528	0.6593	0.5259	False	True		False	6DLQ	
+val_clean	8UYP	143	4KQY	119	0.5315	0.6387	0.5245	False	False		False	6DLQ	
+val_clean	8UYS	124	6OL3	112	0.5806	0.6429	0.5565	False	False		False	6DLQ	
+val_overlap	6XKN	101	4RZD	101	0.9901	0.9901	0.9901	False	False	global_id>=0.8;lev_sim>=0.8	True	4RZD	
+val_overlap	6XKO	101	4RZD	101	0.9901	0.9901	0.9901	False	False	global_id>=0.8;lev_sim>=0.8	True	4RZD	
+val_overlap	7E9I	33	3GCA	33	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	3GCA	3GCA,3Q50,3Q51,6VUH,6VUI
+val_overlap	7EDN	23	5Z1I	21	0.8261	0.9048	0.8261	False	False	global_id>=0.8;lev_sim>=0.8	True	5Z1I	
+val_overlap	7EEM	27	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	1Q9A	1Q9A,3DVZ,3DW4,3DW5,3DW6,3DW7,480D,483D,4Y27,5D99,7JJD
+val_overlap	7EFG	19	4C40	19	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	4C40	4C40,4CS1,6Q8V
+val_overlap	7EFH	19	4C40	19	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	4C40	4C40,4CS1,6Q8V
+val_overlap	7M3V	27	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	1Q9A	1Q9A,3DVZ,3DW4,3DW5,3DW6,3DW7,480D,483D,4Y27,5D99,7JJD
+val_overlap	7POF	14	2Y95	14	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2Y95	2Y95
+val_overlap	7QP2	27	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	1Q9A	1Q9A,3DVZ,3DW4,3DW5,3DW6,3DW7,480D,483D,4Y27,5D99,7JJD
+val_overlap	7R6N	393	6WLS	388	0.9542	0.9665	0.9466	False	False	global_id>=0.8;lev_sim>=0.8	True	6WLS	
+val_overlap	7TD7	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7TDA	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7TDB	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7TDC	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7TZT	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7TZU	83	2HOJ	83	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	2HOJ	2HOJ,2HOK,2HOL,2HOM,2HOO,2HOP,4NYB,4NYC,4NYD,4NYG
+val_overlap	7U4A	72	5TPY	71	0.9583	0.9718	0.9583	False	False	global_id>=0.8;lev_sim>=0.8	True	5TPY	
+val_overlap	7UCR	27	1Q9A	27	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	1Q9A	1Q9A,3DVZ,3DW4,3DW5,3DW6,3DW7,480D,483D,4Y27,5D99,7JJD
+val_overlap	7UVT	387	7EZ0	387	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	7EZ0	6WLS,7EZ0
+val_overlap	7XD3	426	6WLS	388	0.9108	1.0	0.9108	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XD4	423	6WLS	388	0.9173	1.0	0.9173	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XD7	405	6WLS	388	0.958	1.0	0.958	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XSK	388	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XSL	388	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XSM	388	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7XSN	388	6WLS	388	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	7YC8	393	6WLS	388	0.9873	1.0	0.9873	False	True	global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	6WLS	6WLS,7EZ0
+val_overlap	8FW4	210	4GMA	210	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	4GMA	4GMA
+val_overlap	8HD6	419	6WLS	388	0.9236	0.9974	0.9236	False	False	global_id>=0.8;lev_sim>=0.8	True	6WLS	
+val_overlap	8HD7	419	6WLS	388	0.9236	0.9974	0.9236	False	False	global_id>=0.8;lev_sim>=0.8	True	6WLS	
+val_overlap	8I7N	418	6WLS	388	0.9258	0.9974	0.9258	False	False	global_id>=0.8;lev_sim>=0.8	True	6WLS	
+val_overlap	8THV	29	1ANR	29	1.0	1.0	1.0	True	True	exact_seq;global_id>=0.8;lev_sim>=0.8;exact_substring_cov>=0.60	True	1ANR	1ANR,1ARJ,1UTS,1UUD,1UUI,2L8H,7JU1
+val_overlap	8U3M	31	1ANR	29	0.9355	1.0	0.9355	False	False	global_id>=0.8;lev_sim>=0.8	True	1ANR	

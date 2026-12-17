@@ -1,0 +1,13 @@
+status	complete	n	metric	input	output	seconds
+ok	1	38	inf_all	0.8025584	0.8013771	148.9574
+ok	1	38	c3_rmsd_a	5.1711658	5.1717579	148.9574
+ok	1	38	aa_rmsd_a	5.4436211	5.4444342	148.9574
+ok	1	38	clash_per_100	0.6246579	0.3437895	148.9574
+timeout	0	19	inf_all	0.7155037	0.7155037	360.6069
+timeout	0	19	c3_rmsd_a	20.6749947	20.6749947	360.6069
+timeout	0	19	aa_rmsd_a	20.4132789	20.4132789	360.6069
+timeout	0	19	clash_per_100	1.0401579	1.0401579	360.6069
+timeout_partial	0	10	inf_all	0.605141	0.6049	360.1375
+timeout_partial	0	10	c3_rmsd_a	17.12471	17.12447	360.1375
+timeout_partial	0	10	aa_rmsd_a	16.91092	16.9109	360.1375
+timeout_partial	0	10	clash_per_100	0.9967	0.9298	360.1375

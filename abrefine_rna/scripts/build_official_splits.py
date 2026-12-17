@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import torch
+from collections import Counter
+from functools import lru_cache
 from Bio import Align
 
 
@@ -38,6 +39,7 @@ def load_one_pdb(pdb_dir: Path) -> Optional[Dict]:
     pt = first_pt_for_pdb(pdb_dir)
     if pt is None:
         return None
+    import torch
     d = torch.load(pt, map_location="cpu", weights_only=True)
     pdb_id = str(d.get("native_structure_id", pdb_dir.name)).upper()
     seq = str(d["sequence"]).upper().replace("T", "U")
@@ -68,20 +70,20 @@ def load_split_seqs(data_pt: Path, split_name: str, workers: int = 32) -> Dict[s
     return records
 
 
+@lru_cache(maxsize=1)
+def _edit_aligner():
+    a = Align.PairwiseAligner()
+    a.mode = 'global'
+    a.match_score = 0
+    a.mismatch_score = -1
+    a.gap_score = -1
+    return a
+
+
 def levenshtein_sim(s1: str, s2: str) -> float:
-    n, m = len(s1), len(s2)
-    if max(n, m) == 0:
-        return 1.0
-    if abs(n - m) / max(n, m) > 0.35:
-        return 1.0 - abs(n - m) / max(n, m)
-    prev = list(range(m + 1))
-    for i, c1 in enumerate(s1, 1):
-        curr = [i] + [0] * m
-        for j, c2 in enumerate(s2, 1):
-            cost = 0 if c1 == c2 else 1
-            curr[j] = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
-        prev = curr
-    return 1.0 - prev[m] / max(n, m)
+    if not s1 or not s2:
+        return float(s1 == s2)
+    return 1 + _edit_aligner().score(s1, s2) / max(len(s1), len(s2))
 
 
 def build_aligner() -> Align.PairwiseAligner:
@@ -109,7 +111,7 @@ def align_identity(aligner: Align.PairwiseAligner, s1: str, s2: str) -> Tuple[fl
                 matches += 1
     gid = matches / max(len(s1), len(s2))
     cid = matches / min(len(s1), len(s2))
-    lev = levenshtein_sim(s1, s2) if (gid >= 0.60 or len(short) <= 35) else gid
+    lev = levenshtein_sim(s1, s2)
     return gid, cid, lev
 
 
@@ -119,7 +121,7 @@ def check_vs_train(
     identity_threshold: float = 0.80,
 ) -> List[Dict]:
     aligner = build_aligner()
-    train_items = list(train_records.values())
+    train_items = [(t, Counter(t["sequence"])) for _, t in sorted(train_records.items())]
     results: List[Dict] = []
     for pdb_id, q in sorted(query_records.items()):
         qseq = q["sequence"]
@@ -140,34 +142,33 @@ def check_vs_train(
             "overlap_reason": "",
             "is_overlap": False,
         }
-        for t in train_items:
+        if not qseq:
+            raise ValueError(f"Empty sequence for {pdb_id}")
+        counts = Counter(qseq)
+        hits = []
+        best["best_lev_pdb"] = ""
+        for t, composition in train_items:
             tseq = t["sequence"]
-            if qseq == tseq:
-                best.update(
-                    best_train_pdb=t["pdb_id"],
-                    best_train_len=t["length"],
-                    max_global_id=1.0,
-                    max_containment_id=1.0,
-                    max_lev_sim=1.0,
-                    exact_match=True,
-                    substring_match=True,
-                )
-                break
-            upper_matches = sum(min(qseq.count(b), tseq.count(b)) for b in "ACGU")
-            if upper_matches / min(len(qseq), len(tseq)) < 0.72:
+            if not tseq:
+                raise ValueError(f"Empty sequence for {t['pdb_id']}")
+            short, long_ = sorted((qseq, tseq), key=len)
+            # Check every candidate before pruning. A gapped match may rank
+            # above a different sequence containing the entire query.
+            if short in long_:
+                best["substring_match"] = True
+                best["exact_match"] |= qseq == tseq
+                if len(short) >= 12 and len(short) / len(long_) >= 0.60:
+                    hits.append(t["pdb_id"])
+            upper = sum((counts & composition).values()) / len(long_)
+            if upper < min(best["max_global_id"], best["max_lev_sim"]):
                 continue
             gid, cid, lev = align_identity(aligner, qseq, tseq)
-            if (gid, lev, cid) > (best["max_global_id"], best["max_lev_sim"], best["max_containment_id"]):
-                short, long_ = (qseq, tseq) if len(qseq) <= len(tseq) else (tseq, qseq)
-                best.update(
-                    best_train_pdb=t["pdb_id"],
-                    best_train_len=t["length"],
-                    max_global_id=round(gid, 4),
-                    max_containment_id=round(cid, 4),
-                    max_lev_sim=round(lev, 4),
-                    exact_match=False,
-                    substring_match=(short in long_),
-                )
+            if not best["best_train_pdb"] or gid > best["max_global_id"]:
+                best.update(best_train_pdb=t["pdb_id"], best_train_len=t["length"],
+                            max_global_id=gid, max_containment_id=cid)
+            if not best["best_lev_pdb"] or lev > best["max_lev_sim"]:
+                best.update(max_lev_sim=lev, best_lev_pdb=t["pdb_id"])
+        best["substring_pdbs"] = ",".join(hits)
 
         reasons = []
         if best["exact_match"]:
@@ -176,10 +177,12 @@ def check_vs_train(
             reasons.append(f"global_id>={identity_threshold}")
         if best["max_lev_sim"] >= identity_threshold:
             reasons.append(f"lev_sim>={identity_threshold}")
-        if best["substring_match"] and min(best["length"], best["best_train_len"]) >= 12 and best["max_global_id"] >= 0.60:
+        if hits:
             reasons.append("exact_substring_cov>=0.60")
         best["is_overlap"] = len(reasons) > 0
         best["overlap_reason"] = ";".join(reasons)
+        for key in ("max_global_id", "max_lev_sim", "max_containment_id"):
+            best[key] = round(best[key], 4)
         results.append(best)
     return results
 
@@ -293,7 +296,7 @@ def main() -> None:
         print(f"\n=== {qname} vs train (N={len(res)}) ===", flush=True)
         print(f"  exact={len(exact)}, overlap(>={args.identity_threshold})={len(overlap)}, clean={len(clean)}, borderline(0.70-0.80)={len(border)}", flush=True)
         for r in sorted(overlap, key=lambda x: (-x["max_global_id"], -x["max_lev_sim"])):
-            print(f"    OVERLAP {r['pdb_id']}(L={r['length']}) <-> {r['best_train_pdb']}(L={r['best_train_len']}): gid={r['max_global_id']} lev={r['max_lev_sim']} cid={r['max_containment_id']} reason={r['overlap_reason']}", flush=True)
+            print(f"    OVERLAP {r['pdb_id']}(L={r['length']}) <-> {r['best_train_pdb']}(L={r['best_train_len']}): gid={r['max_global_id']} lev={r['max_lev_sim']} lev_hit={r['best_lev_pdb']} substrings={r['substring_pdbs']} reason={r['overlap_reason']}", flush=True)
         for r in sorted(border, key=lambda x: (-x["max_global_id"], -x["max_lev_sim"])):
             print(f"    BORDER  {r['pdb_id']}(L={r['length']}) <-> {r['best_train_pdb']}(L={r['best_train_len']}): gid={r['max_global_id']} lev={r['max_lev_sim']} cid={r['max_containment_id']}", flush=True)
 

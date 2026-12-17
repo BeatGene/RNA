@@ -1,0 +1,925 @@
+split	pdb	model	standard	ns	missing	mismatch
+test67	23JZ	abrefine_1step	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_1step	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_1step	SUCCESS	SUCCESS		
+test67	7WII	abrefine_1step	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_1step	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_1step	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_1step	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_1step	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_1step	SUCCESS	SUCCESS		
+test67	8K15	abrefine_1step	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_1step	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_1step	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_1step	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_1step	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_1step	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_1step	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_1step	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_1step	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_1step	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_1step	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_1step	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_1step	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_1step	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_1step	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_1step	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_1step	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_1step	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_1step	SUCCESS	SUCCESS		
+test67	9E74	abrefine_1step	SUCCESS	SUCCESS		
+test67	9E75	abrefine_1step	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_1step	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_1step	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_1step	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_1step	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_1step	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_1step	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_1step	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_1step	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_1step	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_1step	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_1step	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_1step	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_1step	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_1step	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_1step	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_1step	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_1step	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_1step	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_1step	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_1step	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_1step	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_1step	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_1step	SUCCESS	SUCCESS		
+test67	9M79	abrefine_1step	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_1step	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_1step	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_1step	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_1step	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_1step	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_1step	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_1step	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_1step	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_1step	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_1step	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_1step	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_1step	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_1step	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	7WII	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8K15	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9E74	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9E75	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9M79	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_1step_openmm	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_2step	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_2step	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_2step	SUCCESS	SUCCESS		
+test67	7WII	abrefine_2step	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_2step	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_2step	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_2step	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_2step	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_2step	SUCCESS	SUCCESS		
+test67	8K15	abrefine_2step	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_2step	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_2step	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_2step	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_2step	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_2step	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_2step	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_2step	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_2step	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_2step	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_2step	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_2step	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_2step	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_2step	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_2step	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_2step	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_2step	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_2step	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_2step	SUCCESS	SUCCESS		
+test67	9E74	abrefine_2step	SUCCESS	SUCCESS		
+test67	9E75	abrefine_2step	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_2step	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_2step	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_2step	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_2step	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_2step	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_2step	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_2step	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_2step	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_2step	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_2step	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_2step	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_2step	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_2step	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_2step	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_2step	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_2step	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_2step	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_2step	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_2step	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_2step	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_2step	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_2step	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_2step	SUCCESS	SUCCESS		
+test67	9M79	abrefine_2step	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_2step	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_2step	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_2step	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_2step	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_2step	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_2step	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_2step	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_2step	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_2step	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_2step	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_2step	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_2step	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_2step	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	7WII	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8K15	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9E74	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9E75	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9M79	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_2step_openmm	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	7WII	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8K15	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9E74	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9E75	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9M79	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_aug_2step	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	7SXP	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	7WIA	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	7WII	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	7ZJ4	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8BU8	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8HB8	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8ITS	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8JHP	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8K15	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8K7W	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8Q4O	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8Q6N	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8QO2	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8QO3	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8T5O	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8UPT	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8UPY	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8V1H	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8VCI	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8VT5	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8XZO	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	8ZNQ	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9BCI	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9BLM	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9BZC	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9C6J	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9DE7	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9E74	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9E75	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9ECQ	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9ELY	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9EOW	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9EWW	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9FM4	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9FO8	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9FO9	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9G4I	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9G4R	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9G7C	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9HRF	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9HRO	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9IOS	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9ISV	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9J4N	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9J4O	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9K9G	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9K9K	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9KGG	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9L8F	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9LEC	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9LEL	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9LKE	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9M79	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9MFH	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9MQT	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9NAM	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9OBM	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9OD4	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9QTJ	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9QZJ	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9SY8	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9UUG	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9UW0	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9W1L	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9X6B	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	9Z6I	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+test67	23JZ	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7SXP	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WIA	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WII	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7ZJ4	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8BU8	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8HB8	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ITS	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8JHP	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K15	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K7W	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q4O	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q6N	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO2	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO3	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8T5O	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPT	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPY	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8V1H	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VCI	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VT5	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8XZO	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ZNQ	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BCI	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BLM	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BZC	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9C6J	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9DE7	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E74	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E75	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ECQ	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ELY	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EOW	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EWW	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FM4	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO8	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO9	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4I	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4R	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G7C	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRF	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRO	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9IOS	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ISV	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4N	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4O	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9G	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9K	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9KGG	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9L8F	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEC	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEL	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LKE	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9M79	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MFH	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MQT	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9NAM	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OBM	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OD4	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QTJ	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QZJ	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9SY8	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UUG	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UW0	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9W1L	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9X6B	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9Z6I	abrefine_epoch06			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	23JZ	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7SXP	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WIA	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WII	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7ZJ4	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8BU8	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8HB8	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ITS	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8JHP	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K15	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K7W	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q4O	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q6N	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO2	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO3	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8T5O	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPT	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPY	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8V1H	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VCI	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VT5	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8XZO	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ZNQ	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BCI	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BLM	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BZC	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9C6J	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9DE7	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E74	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E75	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ECQ	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ELY	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EOW	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EWW	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FM4	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO8	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO9	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4I	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4R	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G7C	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRF	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRO	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9IOS	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ISV	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4N	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4O	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9G	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9K	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9KGG	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9L8F	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEC	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEL	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LKE	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9M79	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MFH	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MQT	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9NAM	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OBM	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OD4	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QTJ	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QZJ	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9SY8	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UUG	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UW0	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9W1L	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9X6B	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9Z6I	input			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	23JZ	raw_openmm	SUCCESS	SUCCESS		
+test67	7SXP	raw_openmm	SUCCESS	SUCCESS		
+test67	7WIA	raw_openmm	SUCCESS	SUCCESS		
+test67	7WII	raw_openmm	SUCCESS	SUCCESS		
+test67	7ZJ4	raw_openmm	SUCCESS	SUCCESS		
+test67	8BU8	raw_openmm	SUCCESS	SUCCESS		
+test67	8HB8	raw_openmm	SUCCESS	SUCCESS		
+test67	8ITS	raw_openmm	SUCCESS	SUCCESS		
+test67	8JHP	raw_openmm	SUCCESS	SUCCESS		
+test67	8K15	raw_openmm	SUCCESS	SUCCESS		
+test67	8K7W	raw_openmm	SUCCESS	SUCCESS		
+test67	8Q4O	raw_openmm	SUCCESS	SUCCESS		
+test67	8Q6N	raw_openmm	SUCCESS	SUCCESS		
+test67	8QO2	raw_openmm	SUCCESS	SUCCESS		
+test67	8QO3	raw_openmm	SUCCESS	SUCCESS		
+test67	8T5O	raw_openmm	SUCCESS	SUCCESS		
+test67	8UPT	raw_openmm	SUCCESS	SUCCESS		
+test67	8UPY	raw_openmm	SUCCESS	SUCCESS		
+test67	8V1H	raw_openmm	SUCCESS	SUCCESS		
+test67	8VCI	raw_openmm	SUCCESS	SUCCESS		
+test67	8VT5	raw_openmm	SUCCESS	SUCCESS		
+test67	8XZO	raw_openmm	SUCCESS	SUCCESS		
+test67	8ZNQ	raw_openmm	SUCCESS	SUCCESS		
+test67	9BCI	raw_openmm	SUCCESS	SUCCESS		
+test67	9BLM	raw_openmm	SUCCESS	SUCCESS		
+test67	9BZC	raw_openmm	SUCCESS	SUCCESS		
+test67	9C6J	raw_openmm	SUCCESS	SUCCESS		
+test67	9DE7	raw_openmm	SUCCESS	SUCCESS		
+test67	9E74	raw_openmm	SUCCESS	SUCCESS		
+test67	9E75	raw_openmm	SUCCESS	SUCCESS		
+test67	9ECQ	raw_openmm	SUCCESS	SUCCESS		
+test67	9ELY	raw_openmm	SUCCESS	SUCCESS		
+test67	9EOW	raw_openmm	SUCCESS	SUCCESS		
+test67	9EWW	raw_openmm	SUCCESS	SUCCESS		
+test67	9FM4	raw_openmm	SUCCESS	SUCCESS		
+test67	9FO8	raw_openmm	SUCCESS	SUCCESS		
+test67	9FO9	raw_openmm	SUCCESS	SUCCESS		
+test67	9G4I	raw_openmm	SUCCESS	SUCCESS		
+test67	9G4R	raw_openmm	SUCCESS	SUCCESS		
+test67	9G7C	raw_openmm	SUCCESS	SUCCESS		
+test67	9HRF	raw_openmm	SUCCESS	SUCCESS		
+test67	9HRO	raw_openmm	SUCCESS	SUCCESS		
+test67	9IOS	raw_openmm	SUCCESS	SUCCESS		
+test67	9ISV	raw_openmm	SUCCESS	SUCCESS		
+test67	9J4N	raw_openmm	SUCCESS	SUCCESS		
+test67	9J4O	raw_openmm	SUCCESS	SUCCESS		
+test67	9K9G	raw_openmm	SUCCESS	SUCCESS		
+test67	9K9K	raw_openmm	SUCCESS	SUCCESS		
+test67	9KGG	raw_openmm	SUCCESS	SUCCESS		
+test67	9L8F	raw_openmm	SUCCESS	SUCCESS		
+test67	9LEC	raw_openmm	SUCCESS	SUCCESS		
+test67	9LEL	raw_openmm	SUCCESS	SUCCESS		
+test67	9LKE	raw_openmm	SUCCESS	SUCCESS		
+test67	9M79	raw_openmm	SUCCESS	SUCCESS		
+test67	9MFH	raw_openmm	SUCCESS	SUCCESS		
+test67	9MQT	raw_openmm	SUCCESS	SUCCESS		
+test67	9NAM	raw_openmm	SUCCESS	SUCCESS		
+test67	9OBM	raw_openmm	SUCCESS	SUCCESS		
+test67	9OD4	raw_openmm	SUCCESS	SUCCESS		
+test67	9QTJ	raw_openmm	SUCCESS	SUCCESS		
+test67	9QZJ	raw_openmm	SUCCESS	SUCCESS		
+test67	9SY8	raw_openmm	SUCCESS	SUCCESS		
+test67	9UUG	raw_openmm	SUCCESS	SUCCESS		
+test67	9UW0	raw_openmm	SUCCESS	SUCCESS		
+test67	9W1L	raw_openmm	SUCCESS	SUCCESS		
+test67	9X6B	raw_openmm	SUCCESS	SUCCESS		
+test67	9Z6I	raw_openmm	SUCCESS	SUCCESS		
+test67	23JZ	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	7SXP	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	7WIA	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	7WII	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	7ZJ4	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8BU8	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8HB8	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8ITS	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8JHP	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8K15	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8K7W	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8Q4O	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8Q6N	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8QO2	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8QO3	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8T5O	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8UPT	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8UPY	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8V1H	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8VCI	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8VT5	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8XZO	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	8ZNQ	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9BCI	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9BLM	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9BZC	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9C6J	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9DE7	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9E74	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9E75	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9ECQ	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9ELY	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9EOW	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9EWW	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9FM4	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9FO8	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9FO9	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9G4I	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9G4R	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9G7C	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9HRF	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9HRO	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9IOS	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9ISV	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9J4N	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9J4O	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9K9G	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9K9K	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9KGG	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9L8F	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9LEC	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9LEL	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9LKE	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9M79	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9MFH	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9MQT	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9NAM	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9OBM	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9OD4	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9QTJ	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9QZJ	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9SY8	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9UUG	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9UW0	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9W1L	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9X6B	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	9Z6I	rb08d4_1step_openmm	SUCCESS	SUCCESS		
+test67	23JZ	torchmd_control	SUCCESS	SUCCESS		
+test67	7SXP	torchmd_control	SUCCESS	SUCCESS		
+test67	7WIA	torchmd_control	SUCCESS	SUCCESS		
+test67	7WII	torchmd_control	SUCCESS	SUCCESS		
+test67	7ZJ4	torchmd_control	SUCCESS	SUCCESS		
+test67	8BU8	torchmd_control	SUCCESS	SUCCESS		
+test67	8HB8	torchmd_control	SUCCESS	SUCCESS		
+test67	8ITS	torchmd_control	SUCCESS	SUCCESS		
+test67	8JHP	torchmd_control	SUCCESS	SUCCESS		
+test67	8K15	torchmd_control	SUCCESS	SUCCESS		
+test67	8K7W	torchmd_control	SUCCESS	SUCCESS		
+test67	8Q4O	torchmd_control	SUCCESS	SUCCESS		
+test67	8Q6N	torchmd_control	SUCCESS	SUCCESS		
+test67	8QO2	torchmd_control	SUCCESS	SUCCESS		
+test67	8QO3	torchmd_control	SUCCESS	SUCCESS		
+test67	8T5O	torchmd_control	SUCCESS	SUCCESS		
+test67	8UPT	torchmd_control	SUCCESS	SUCCESS		
+test67	8UPY	torchmd_control	SUCCESS	SUCCESS		
+test67	8V1H	torchmd_control	SUCCESS	SUCCESS		
+test67	8VCI	torchmd_control	SUCCESS	SUCCESS		
+test67	8VT5	torchmd_control	SUCCESS	SUCCESS		
+test67	8XZO	torchmd_control	SUCCESS	SUCCESS		
+test67	8ZNQ	torchmd_control	SUCCESS	SUCCESS		
+test67	9BCI	torchmd_control	SUCCESS	SUCCESS		
+test67	9BLM	torchmd_control	SUCCESS	SUCCESS		
+test67	9BZC	torchmd_control	SUCCESS	SUCCESS		
+test67	9C6J	torchmd_control	SUCCESS	SUCCESS		
+test67	9DE7	torchmd_control	SUCCESS	SUCCESS		
+test67	9E74	torchmd_control	SUCCESS	SUCCESS		
+test67	9E75	torchmd_control	SUCCESS	SUCCESS		
+test67	9ECQ	torchmd_control	SUCCESS	SUCCESS		
+test67	9ELY	torchmd_control	SUCCESS	SUCCESS		
+test67	9EOW	torchmd_control	SUCCESS	SUCCESS		
+test67	9EWW	torchmd_control	SUCCESS	SUCCESS		
+test67	9FM4	torchmd_control	SUCCESS	SUCCESS		
+test67	9FO8	torchmd_control	SUCCESS	SUCCESS		
+test67	9FO9	torchmd_control	SUCCESS	SUCCESS		
+test67	9G4I	torchmd_control	SUCCESS	SUCCESS		
+test67	9G4R	torchmd_control	SUCCESS	SUCCESS		
+test67	9G7C	torchmd_control	SUCCESS	SUCCESS		
+test67	9HRF	torchmd_control	SUCCESS	SUCCESS		
+test67	9HRO	torchmd_control	SUCCESS	SUCCESS		
+test67	9IOS	torchmd_control	SUCCESS	SUCCESS		
+test67	9ISV	torchmd_control	SUCCESS	SUCCESS		
+test67	9J4N	torchmd_control	SUCCESS	SUCCESS		
+test67	9J4O	torchmd_control	SUCCESS	SUCCESS		
+test67	9K9G	torchmd_control	SUCCESS	SUCCESS		
+test67	9K9K	torchmd_control	SUCCESS	SUCCESS		
+test67	9KGG	torchmd_control	SUCCESS	SUCCESS		
+test67	9L8F	torchmd_control	SUCCESS	SUCCESS		
+test67	9LEC	torchmd_control	SUCCESS	SUCCESS		
+test67	9LEL	torchmd_control	SUCCESS	SUCCESS		
+test67	9LKE	torchmd_control	SUCCESS	SUCCESS		
+test67	9M79	torchmd_control	SUCCESS	SUCCESS		
+test67	9MFH	torchmd_control	SUCCESS	SUCCESS		
+test67	9MQT	torchmd_control	SUCCESS	SUCCESS		
+test67	9NAM	torchmd_control	SUCCESS	SUCCESS		
+test67	9OBM	torchmd_control	SUCCESS	SUCCESS		
+test67	9OD4	torchmd_control	SUCCESS	SUCCESS		
+test67	9QTJ	torchmd_control	SUCCESS	SUCCESS		
+test67	9QZJ	torchmd_control	SUCCESS	SUCCESS		
+test67	9SY8	torchmd_control	SUCCESS	SUCCESS		
+test67	9UUG	torchmd_control	SUCCESS	SUCCESS		
+test67	9UW0	torchmd_control	SUCCESS	SUCCESS		
+test67	9W1L	torchmd_control	SUCCESS	SUCCESS		
+test67	9X6B	torchmd_control	SUCCESS	SUCCESS		
+test67	9Z6I	torchmd_control	SUCCESS	SUCCESS		
+test67	23JZ	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7SXP	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WIA	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7WII	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	7ZJ4	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8BU8	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8HB8	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ITS	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8JHP	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K15	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8K7W	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q4O	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8Q6N	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO2	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8QO3	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8T5O	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPT	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8UPY	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8V1H	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VCI	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8VT5	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8XZO	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	8ZNQ	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BCI	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BLM	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9BZC	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9C6J	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9DE7	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E74	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9E75	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ECQ	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ELY	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EOW	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9EWW	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FM4	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO8	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9FO9	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4I	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G4R	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9G7C	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRF	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9HRO	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9IOS	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9ISV	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4N	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9J4O	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9G	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9K9K	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9KGG	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9L8F	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEC	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LEL	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9LKE	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9M79	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MFH	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9MQT	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9NAM	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OBM	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9OD4	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QTJ	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9QZJ	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9SY8	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UUG	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9UW0	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9W1L	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9X6B	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+test67	9Z6I	v3_epoch49			lddt,lddt_no_stereo,c3_rmsd,gdt_ts,tm_score,n_clashes,n_bad_bonds,n_bad_angles	
+fb15	7SXP	abrefine_1step	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_1step	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_1step	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_1step	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_1step	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_1step	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_1step	SUCCESS	SUCCESS		
+fb15	7SXP	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_1step_openmm	SUCCESS	SUCCESS		
+fb15	7SXP	abrefine_2step	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_2step	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_2step	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_2step	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_2step	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_2step	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_2step	SUCCESS	SUCCESS		
+fb15	7SXP	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_2step_openmm	SUCCESS	SUCCESS		
+fb15	7SXP	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_aug_2step	SUCCESS	SUCCESS		
+fb15	7SXP	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	7WIA	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	7WII	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	7ZJ4	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8FB3	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8FZA	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8HB8	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8ITS	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8UPT	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8UTG	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8V1H	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8V1I	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	8XZR	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	9BUN	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	9G7C	abrefine_aug_2step_openmm	SUCCESS	SUCCESS		
+fb15	7SXP	input	SUCCESS	SUCCESS		
+fb15	7WIA	input	SUCCESS	SUCCESS		
+fb15	7WII	input	SUCCESS	SUCCESS		
+fb15	7ZJ4	input	SUCCESS	SUCCESS		
+fb15	8FB3	input	SUCCESS	SUCCESS		
+fb15	8FZA	input	SUCCESS	SUCCESS		
+fb15	8HB8	input	SUCCESS	SUCCESS		
+fb15	8ITS	input	SUCCESS	SUCCESS		
+fb15	8UPT	input	SUCCESS	SUCCESS		
+fb15	8UTG	input	SUCCESS	SUCCESS		
+fb15	8V1H	input	SUCCESS	SUCCESS		
+fb15	8V1I	input	SUCCESS	SUCCESS		
+fb15	8XZR	input	SUCCESS	SUCCESS		
+fb15	9BUN	input	SUCCESS	SUCCESS		
+fb15	9G7C	input	SUCCESS	SUCCESS		
+fb15	7SXP	raw_openmm	SUCCESS	SUCCESS		
+fb15	7WIA	raw_openmm	SUCCESS	SUCCESS		
+fb15	7WII	raw_openmm	SUCCESS	SUCCESS		
+fb15	7ZJ4	raw_openmm	SUCCESS	SUCCESS		
+fb15	8FB3	raw_openmm	SUCCESS	SUCCESS		
+fb15	8FZA	raw_openmm	SUCCESS	SUCCESS		
+fb15	8HB8	raw_openmm	SUCCESS	SUCCESS		
+fb15	8ITS	raw_openmm	SUCCESS	SUCCESS		
+fb15	8UPT	raw_openmm	SUCCESS	SUCCESS		
+fb15	8UTG	raw_openmm	SUCCESS	SUCCESS		
+fb15	8V1H	raw_openmm	SUCCESS	SUCCESS		
+fb15	8V1I	raw_openmm	SUCCESS	SUCCESS		
+fb15	8XZR	raw_openmm	SUCCESS	SUCCESS		
+fb15	9BUN	raw_openmm	SUCCESS	SUCCESS		
+fb15	9G7C	raw_openmm	SUCCESS	SUCCESS		

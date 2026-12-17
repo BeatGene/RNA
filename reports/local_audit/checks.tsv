@@ -1,0 +1,16 @@
+dataset	targets	models	rows	summaries	differences
+eval_test_frozen	67	3	201	18	0
+eval_val_clean	69	3	207	18	0
+eval_val_overlap	34	3	102	18	0
+eval_raw_openmm_relax	69	2	138	12	0
+eval_v3_openmm_probe	69	3	207	18	0
+eval_v3_r3_complete	69	4	276	24	0
+eval_geom_only_openmm	69	2	138	12	0
+eval_rb08_dist4_openmm	69	3	207	18	0
+eval_final_val_select	69	8	552	48	0
+eval_iterative_geom_rb08	69	3	207	18	0
+eval_iterative_probe	69	9	621	54	0
+eval_foldbench_15	15	8	120	48	0
+eval_test_frozen_67	67	12	804	72	0
+eval_test_frozen_clean65	65	12	780	72	0
+r1_v3_ep02	69	2	138	12	0
