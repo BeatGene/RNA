@@ -30,3 +30,34 @@
 ## 复核方法
 
 原始文件只留在本机被忽略的 cache/pt_check 下。按 Data_PT_V2/test 相对路径保存 9c6j/seed_307/sample_0.pt 和 9isv/seed_313/sample_3.pt。远端使用原项目 foldbench 环境的 Python 以 -IB 从标准输入执行 [inspect_single_chain_remote.py](inspect_single_chain_remote.py)，禁用 GPU，将标准输出在本机保存为 cache/pt_check/replay.log。该步骤从 Data_V1 或 Data_V2 的预测目录和 pdb_data 读取原始 CIF，不依赖旧评分缓存。用本机装有 NumPy 和 PyTorch 的 Python 从仓库根目录运行 `python -IB reports/h20_audit/single_chain.py`，需要当前审计快照和旧 CIF。脚本对输入文件、.pt 有效坐标、序列、映射及 RMSD 逐一断言，生成两份 TSV。
+
+## 训练、选模和另外三个指标
+
+### 训练监督和训练集
+
+[数据读取](../../abrefine_rna/data/dataset.py#L168)从 .pt 取 pos、pos_pred 和 target_mask。[位移损失](../../abrefine_rna/scripts/train_abrefine.py#L636)和[局部距离损失](../../abrefine_rna/scripts/train_abrefine.py#L698)使用这个掩码。H20 当前训练脚本与本地版本哈希不同，但两边都在损失中使用 .pt 掩码，在反向传播之后独立运行验证评分。没有看到 OST 的残基配对写入训练标签或梯度的路径。没有实验坐标的位置缺少直接坐标监督，仍可参与图消息传递和几何约束。
+
+旧 V2 生成清单中，训练集有 758 个 ID、151,220 份候选构象。9C6J 和 9ISV 均属测试集，未出现在训练 ID 中。9C6J 与训练集 4DS6 的序列相似性另见[序列审查](sequence_review.tsv)。按 observed_atom_count 小于 atom_count 统计，128,420 份候选构象涉及 644 个 ID。这个条件只需缺一个原子即可满足，不能用来估计整段缺失或错配率。
+
+[训练样本抽查](training_masks.tsv)选取每个 ID 在清单中的首份构象，取有效原子比例最低的四个 ID，另补 4DS6。五份均来自 H20 的 Data_PT_V2/train，seed 300、sample 0。五份完整序列都相同于各自实验序列，预测和实验标签一致，位置映射均逐位对应。有效原子数与清单相符，原子掩码与实验行号是否有效一致，按原子掩码汇总的残基掩码也一致。2A64 有 417 个残基，其中 119 个没有任何有效目标原子，仍保留全部 417 个位置。这里验证了五份文件的内部一致性，未逐个核对对应的原始 CIF，也未证明 151,220 份都正确或这五份都曾被训练采样。
+
+### 最佳权重选择
+
+[选模代码](../../abrefine_rna/scripts/train_abrefine.py#L788)使用验证集精修后平均 lDDT 加上 0.05 倍平均 C3′ RMSD 改善量。TM-score 和 GDT-TS 不参与该公式。根据[主模型日志](../phase4/geom_only_10ep_metrics_history.json)的显示精度，第 6 轮为 0.624865，第 8 轮为 0.624585，相差约 0.00028。原口径下仅看 lDDT 也是第 6 轮最高。两例测试靶标没有直接参与选模。
+
+把 [val_clean](../../data_manifests/val_clean.tsv) 与[旧输入复算表](../local_audit/input_alignment_check.tsv)按 PDB ID 关联，69 条中 8 条的编号法与旧报告 C3′ RMSD 相差超过 0.1 Å，最大为 8TJV 的 0.852 Å。这个筛查也包含原子筛选等差异，不能将 8 条都判为错配。输入的绝对偏差可能在计算精修改善量时抵消。要判定权重选择是否改变，需核对验证集的有效残基，再按同一口径重评输入和第 2、4、6、8、10 轮输出的 lDDT 和 C3′，重算综合分。现有证据没有证明选错轮次。
+
+### H20 实测四项评分
+
+在同一 OST 环境使用相同输入、两步输出和实验 CIF，只切换 Scorer 的 resnum_alignments。默认模式重现了[旧表](../phase5/eval_test_frozen_67/per_target.tsv)中这四行的四项分数，误差均在三位小数舍入范围内。按编号时，普通和刚体比对的每个位置都与这两份 .pt 的有效 C3′ 位置一致，分别为 387 和 351 对。C3′ RMSD 与独立的 .pt 计算相差均小于 0.00001 Å。两种模式的配对和覆盖数都不同。以下每格均为同一模式下的输入 → 纯神经两步。
+
+|靶标|OST 配对|lDDT|TM-score|GDT-TS|C3′ RMSD（Å）|
+|---|---|---|---|---|---|
+|9C6J|默认|0.6656 → 0.6959|0.9713 → 0.9720|0.7041 → 0.7099|28.417 → 28.408|
+|9C6J|已核实编号|0.8807 → 0.9028|0.9713 → 0.9720|0.8372 → 0.8456|1.653 → 1.629|
+|9ISV|默认|0.3145 → 0.3479|0.2776 → 0.2764|0.1175 → 0.1161|51.487 → 51.483|
+|9ISV|已核实编号|0.5590 → 0.6021|0.2776 → 0.2764|0.1239 → 0.1239|27.813 → 27.795|
+
+lDDT 比较局部原子间距离，配对会改变拿来比较的原子。GDT-TS 统计空间距离落在不同阈值内的比例，刚体对应改变后也会变。两者都不需要先读取 RMSD 数值。此处 TM-score 由 USalign 独立计算，四组切换前后均完全一致。该结果只针对这个开关和这两例，不能推断所有数据上 TM-score 都与配对无关。两例 lDDT 改善量分别从 +0.03027 变为 +0.02203、从 +0.03343 变为 +0.04309。没有据此改写全组统计、显著性、训练权重或 PPT。
+
+[评分脚本](metric_sensitivity.py)按上文的只读 OST 执行方式运行，标准输出为[逐项分数](metric_sensitivity.tsv)。[训练掩码检查](check_training_masks.py)从本机私有缓存 cache/pt_check/train5.tar.gz 直接读取上述五份文件，归档内路径相对 Data_PT_V2/train，使用 CPU 和 weights_only=True。脚本同时重查训练清单的分母和缺失数量。
