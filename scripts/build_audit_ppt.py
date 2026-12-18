@@ -96,31 +96,44 @@ hybrid='abrefine_1step_openmm'
 om='raw_openmm'
 methods=['input',om,pure,hybrid]
 names=['原始输入','直接 OpenMM','纯神经两步','一步 + OpenMM']
-paired=rows(audit/'paired.tsv')
-sens=rows(audit/'sensitivity.tsv')
+results=audit/'rescore'
+sens=sorted([r for r in rows(results/'paired.tsv') if r['model'] in (pure,hybrid) and r['control']==om],
+            key=lambda r:(r['model']!=pure,r['scope']!='all'))
+paired=[r for r in sens if r['subset']=='test67' and r['metric']=='lddt']
+scores={(r['pid'],r['method']):r for r in rows(results/'test_scores.tsv')}
+means={r['method']:r for r in rows(results/'test_summary.tsv')}
+primary={(r['model'],r['metric']):r for r in rows(results/'primary.tsv')}
+def pval(x):
+    return f'{float(x):.3g}' if float(x)>=.001 else '<0.001'
 
 page('实验复核','RNA 结构精修能否超越直接做 OpenMM 松弛？',
-     '冻结测试集共 67 个靶标。主要比较使用开启立体检查的默认 lDDT，分数越高越好。',
-     'reports/h20_audit/paired.tsv     ·     reports/phase5/eval_test_frozen_67/per_target.tsv',
-     '输入为 Protenix 排名第一的预测。直接松弛作为对照。纯神经连续修正两次，混合方法在一次修正后调用相同力场。以下数字为按靶标配对的均值。')
-table([['方法','平均 lDDT','相对直接松弛','双侧 p','胜 / 平 / 负'],
-       ['原始输入','0.6656','—','—','—'],['直接 OpenMM','0.6843','对照','—','—'],
-       ['纯神经两步','0.6863','+0.00194','0.957','34 / 3 / 30'],
-       ['一步 + OpenMM','0.6899','+0.00560','0.00105','39 / 11 / 17']],[3.3,2.2,2.5,1.8,2.4])
-take('混合方案的默认 lDDT 有小幅提升。纯神经两步与直接松弛的差异未达显著。')
+     '67 个测试靶标按已知编号重评，保留立体检查。主模型沿用第 6 轮已有结构，第 8 轮尚未推理。',
+     'reports/h20_audit/rescore/test_summary.tsv     ·     reports/h20_audit/rescore/primary.tsv',
+     '原始输入为 Protenix 排名第一的预测。纯神经两步连续修正两次。混合方案先做一步神经精修，再调用相同力场。lDDT 衡量局部距离一致性，越高越好。下表用未取整分数计算胜负和未校正的双侧精确 Wilcoxon 检验。')
+data=[['方法','平均 lDDT','相对直接松弛','双侧 p','胜 / 平 / 负']]
+for name,m in zip(names,methods):
+    r=primary.get((m,'lddt'))
+    data.append([name,f"{float(means[m]['lddt']):.5f}"]+(
+        [f"{float(r['improvement']):+.5f}",f"{float(r['p']):.3g}",' / '.join(r[k] for k in ('wins','ties','losses'))]
+        if r else ['对照' if m==om else '—','—','—']))
+table(data,[3.3,2.2,2.5,1.8,2.4])
+take('混合方案的 lDDT 小幅提升。纯神经两步与直接松弛的差异未达显著。')
 
-page('Phase 0–4    /    选模','验证集选出第 6 轮权重，终测检验其表现',
-     '全原子 R1 模型以三维几何为输入。两步推理的位移系数依次为 1.0 和 0.5。',
-     'reports/h20_audit/history.tsv     ·     reports/h20_audit/epoch6.tsv     ·     reports/local_audit/README.md',
-     '109 条包含重复保存的轮次。18 份文件相同，3 份为更早的截取。早期吞吐对比同时改变分子表示、邻居数和批大小。Phase 2 图中的梯度倍数为绘图常量。Phase 3 几何模型加松弛相对输入的 TM 和 GDT 检验 p 分别为 0.108 和 0.077。')
-points([('基线诊断','旧模型的 lDDT 对立体检查很敏感','关闭检查后，大部分掉分消失。过拟合实验仅使用 8 条样本。'),
-        ('训练记录','10 轮累计处理 64,706 个样本','训练索引中有 151,220 个构象。21 份本地日志的 109 条记录均与 H20 相符。'),
-        ('验证集选模','第 6 轮单步 lDDT 为 0.6239，两步为 0.6308','两步相对直接松弛在验证集上的 p 约为 0.021，冻结终测为 0.957。')])
-take('选模使用 69 条验证样本。终测结论以 67 条冻结样本为准。')
+page('Phase 0–4    /    选模','按残基编号重评后，第 8 轮的验证集综合分最高',
+     '69 个靶标均使用已有的单步输出。综合分为平均 lDDT 加上 0.05 倍的平均 C3′ RMSD 降幅。',
+     'reports/h20_audit/rescore/val_summary.tsv     ·     val_top_two.tsv     ·     stereo_pairs.tsv',
+     '旧参数下第 6 轮最高。新版按编号匹配，五轮的排名不受历史取整精度影响。第 8 轮对第 6 轮为 34 胜、35 负，平均差的 95% 区间为 −0.00183 至 +0.00392。比较是在看到排名后进行的。10 轮处理 64,706 次样本，训练索引包含 151,220 个候选构象。')
+val=rows(results/'val_summary.tsv')[1:]
+order=sorted(val,key=lambda r:float(r['selection']),reverse=True)
+table([['轮次','平均 lDDT','C3′ 降幅（Å）','综合分','名次']]+
+      [[str(int(r['method'][2:])),f"{float(r['lddt']):.6f}",f"{float(r['c3_improvement']):.6f}",
+        f"{float(r['selection']):.6f}",order.index(r)+1] for r in val],
+      [1.8,2.6,3.1,2.7,1.8],height=3.35)
+take('第 8 轮比第 6 轮高 0.000843，差异未达显著（p = 0.730）。测试结果仍来自原权重。')
 
 page('Phase 5    /    配对分析','排除松弛失败后，混合方案仍有小幅提升',
      '点为平均 lDDT 差，横线为按靶标重采样 5,000 次的 95% 区间。正值表示优于直接 OpenMM。',
-     'reports/h20_audit/paired.tsv     ·     reports/h20_audit/openmm_status.tsv',
+     'reports/h20_audit/rescore/paired.tsv     ·     reports/h20_audit/openmm_status.tsv',
      '对纯神经方法仅要求对照松弛成功。混合方法要求两边松弛均成功，因而分母不同。区间不含训练种子变异。双侧 Wilcoxon 检验去除零差，差值保留 12 位小数。')
 def px(v):return 4.08+(v+.006)*345
 for tick in [-.005,0,.005,.01]:
@@ -129,30 +142,30 @@ for tick in [-.005,0,.005,.01]:
 words(.67,2.2,3,.4,'方法与样本范围',14,muted,True)
 words(10.05,2.2,1.42,.4,'平均差',14,muted,True,'center')
 words(11.49,2.2,1.07,.4,'双侧 p',14,muted,True,'center')
-for pos,r in enumerate(r for r in paired if r['split']=='test67' and r['metric']=='lddt'):
+for pos,r in enumerate(paired):
     y=3+pos*.69
     color=blue if r['model']==pure else teal
-    label=('纯神经' if r['model']==pure else '混合方案')+(' · 全部' if r['subset']=='all' else ' · 成功')+'   n = '+r['n']
+    label=('纯神经' if r['model']==pure else '混合方案')+(' · 全部' if r['scope']=='all' else ' · 成功')+'   n = '+r['n']
     words(.67,y-.23,3.32,.46,label,16,color,True)
     lo,hi,m=[float(r[k]) for k in ('ci_low','ci_high','improvement')]
     box(px(lo),y-.021,px(hi)-px(lo),.042,color)
     box(px(m)-.093,y-.093,.186,.186,color,True)
     words(10.05,y-.25,1.52,.5,f'{m:+.5f}',16,color,True,'center')
-    words(11.49,y-.25,1.14,.5,f"{float(r['p']):.3g}",15,ink,False,'center')
-take('成功子集的混合方案平均提高 0.00362。筛选成功样本可能改变靶标难度。')
+    words(11.49,y-.25,1.14,.5,pval(r["p"]),15,ink,False,'center')
+take('成功子集的混合方案平均提高 0.00418。筛选成功样本可能改变靶标难度。')
 
-page('Phase 5    /    指标','纯神经两步的优势随指标而变',
-     '正值均表示改善。RMSD 用对照减模型。全原子一行展示历史配对口径，修订结果见第 13 页。',
-     'reports/h20_audit/sensitivity.tsv     ·     test67 / all',
-     '双侧 Wilcoxon 检验未校正多重比较。最后两项使用历史评测口径。固定配对复核保留了类似量级的差异。')
-data=[['指标','纯神经改善','双侧 p','混合改善','双侧 p']]
-for k,title in zip(['lddt','lddt_no_stereo','tm_score','gdt_ts','c3_rmsd','all_atom_rmsd'],['默认 lDDT','关闭立体检查的 lDDT','TM-score','GDT-TS','C3′ RMSD（Å）','全原子 RMSD（Å）']):
-    r=[x for x in sens if x['subset']=='test67' and x['scope']=='all' and x['metric']==k]
-    data.append([title]+[v for x in r for v in (f"{float(x['improvement']):+.5f}",f"{float(x['p']):.3g}")])
-table(data,[3.9,2.2,1.9,2.1,1.9],height=3.43,size=16)
-take('RMSD 的差异达到统计显著，但均值只改善约 0.01 至 0.03 Å。各项 p 值未经多重校正。')
+page('Phase 5    /    指标','两种方案都降低了 RMSD，混合方案还提高了 lDDT',
+     '相对直接 OpenMM，正值为改善。RMSD 取对照减模型，全原子仅用有实验监督的重原子。',
+     'reports/h20_audit/rescore/primary.tsv     ·     67 个靶标，10 项比较采用 Holm 校正',
+     '每项为配对均值差。双侧精确 Wilcoxon 符号秩检验按两种方案和五项指标做 Holm 校正。TM-score 使用 OST 内置 USalign 的独立结构比对。C3′ 和全原子均方根偏差分别进行刚体拟合，差异显著也要看实际量级。')
+data=[['指标','纯神经改善','校正 p','混合改善','校正 p']]
+for k,title in zip(['lddt','tm_score','gdt_ts','c3_rmsd','all_atom_rmsd'],['lDDT','TM-score','GDT-TS','C3′ RMSD（Å）','全原子 RMSD（Å）']):
+    data.append([title]+[v for m in (pure,hybrid) for x in [primary[m,k]]
+                         for v in (f"{float(x['improvement']):+.5f}",pval(x['holm10']))])
+table(data,[3.6,2.25,1.9,2.3,1.95],height=3.43,size=16)
+take('RMSD 平均改善均小于 0.03 Å。TM-score 和 GDT-TS 的差异均未达显著。')
 
-page('Phase 5    /    运行状态','9 次 OpenMM 失败后，脚本原样返回输入',
+page('Phase 5    /    运行状态','主对照两组共有 9 次 OpenMM 失败，脚本返回原输入',
      '直接松弛成功 63/67，一步后松弛成功 62/67。9 份回退 CIF 与各自松弛前文件逐字节一致。',
      'reports/h20_audit/openmm_status.tsv     ·     reports/h20_audit/openmm_cpu.tsv',
      'Mac 与服务器环境登记的 OpenMM 发行版均为 8.4.0，力场 XML 和松弛脚本哈希相同。CPU 强制用于加氢与能量最小化。原进程未保存完整环境，不能声称原平台复现。')
@@ -163,14 +176,15 @@ take('不能把这些回退样本用作力场陷入局部极小值的证据。')
 
 page('Phase 5    /    残基配对','9C6J 的 C3′ RMSD 对残基配对方式敏感',
      '实验结构有两段缺失。OST 序列比对的 373 对中有 62 对编号不同，例如预测 313 对到实验 396。',
-     'reports/h20_audit/9C6J_ost_pairs.tsv     ·     reports/h20_audit/fixed.tsv',
-     '原始 OST 使用序列比对。固定配对使用该项目已知的 label_seq_id 和公共原子集合，并独立进行刚体拟合。编号匹配需要映射依据，不能直接套用到其他数据。')
-r=[r for r in rows(audit/'fixed.tsv') if r['pdb']=='9C6J' and r['model'] in ('input',pure)]
-table([['方法','OST 配对数','OST C3′','固定配对数','固定 C3′']]+
-      [[label,'373',f"{float(x['original_c3']):.3f} Å",x['common_c3'],f"{float(x['fixed_c3']):.3f} Å"] for label,x in zip(['原始输入','纯神经两步'],r)],
-      [2.8,2.2,2.4,2.4,2.2],height=2.37)
-words(.67,4.97,11.9,.5,'同一口径内，纯神经两步分别改善 0.009 Å 和约 0.024 Å。',19,ink,True)
-take('两列 RMSD 相差约 27 Å，主要来自配对变化。精修效果要在同一列内比较。')
+     'reports/h20_audit/metric_sensitivity.tsv     ·     reports/h20_audit/rescore/test_scores.tsv',
+     '两种设置均由 OST 计算。新版启用 resnum_alignments，核对 .pt 的完整序列位置。9C6J 两种模式都用同一对单链。TM-score 由 USalign 独立计算，两种设置相同。')
+r={(x['method'],x['alignment']):x for x in rows(audit/'metric_sensitivity.tsv') if x['pdb']=='9C6J'}
+table([['方法','配对规则','配对数','C3′ RMSD（Å）','lDDT']]+
+      [[label,title,x['rigid_pairs'],f"{float(x['c3_rmsd']):.3f}",f"{float(x['lddt']):.4f}"]
+       for m,label in [('input','原始输入'),(pure,'纯神经两步')]
+       for k,title in [('default','序列比对'),('label','已核实编号')] for x in [r[m,k]]],
+      [2.6,2.6,1.8,3,2],height=3.2)
+take('同一结构因配对不同相差约 27 Å。按编号重评后，精修使 C3′ RMSD 降低约 0.024 Å。')
 
 page('Phase 5    /    立体化学','三项违例中位数均为零，仍有靶标存在问题',
      '每格表示至少出现一次该类违例的靶标数。每种方法均评估 67 条，同一靶标可有多种违例。',
@@ -183,15 +197,15 @@ table([['方法','原子冲突','异常键长','异常键角','任一违例']]+
 take('纯神经两步仍有 34/67 条存在违例，混合方案为 23/67 条。')
 
 page('Phase 5    /    序列筛查','补查序列包含关系后，主要判断保持一致',
-     '旧 clean65 去掉 9C6J 和 9QTJ。9G4I 的 296 个核苷酸还完整包含在训练条目 4DS6 和 4FAU 中。',
-     'reports/h20_audit/sequence_review.tsv     ·     reports/h20_audit/sensitivity.tsv',
-     '依据历史序列元数据，将全局一致性和编辑相似度达到 80% 的序列，或短序列至少 12 nt、长度比至少 60% 的精确包含视为重叠。使用事后子集检验结论能否保持。')
+     '表中为相对直接 OpenMM 的 lDDT 差。追加筛查去除与训练序列重叠的 9C6J、9QTJ 和 9G4I。',
+     'reports/h20_audit/sequence_review.tsv     ·     reports/h20_audit/rescore/paired.tsv',
+     '旧 clean65 仅剔除 9C6J 和 9QTJ。9G4I 完整包含在 4DS6 和 4FAU 中。依据历史序列元数据，将全局一致性或编辑相似度达到 80% 的序列，或短序列至少 12 nt、长度比至少 60% 的精确包含视为重叠。使用事后子集检验结论能否保持。')
 data=[['分析范围','样本数','纯神经差值','双侧 p','混合差值','双侧 p']]
-for scope,label in [('test67','冻结终测'),('screened','追加筛查')]:
+for scope,label in [('test67','冻结终测'),('screened64','追加筛查')]:
     a,b=[x for x in sens if x['metric']=='lddt' and x['subset']==scope and x['scope']=='all']
     data.append([label,a['n']]+[v for x in (a,b) for v in (f"{float(x['improvement']):+.5f}",f"{float(x['p']):.3g}")])
 table(data,[2.6,1.5,2.2,1.6,2.2,1.9],height=2.36,size=16)
-words(.67,4.96,12,.5,'再限双方松弛成功的 58 条，混合方案平均提高 0.00386，p = 0.000531。',18,ink,True)
+words(.67,4.96,12,.5,'再限双方松弛成功的 58 条，混合方案平均提高 0.00434，p = 0.000371。',18,ink,True)
 take('64 条是事后分析子集，不能据此宣称通过了独立的家族外测试。')
 
 page('FoldBench    /    比较对象','6 条额外样本均优于输入，对 OpenMM 的胜率不同',
@@ -225,28 +239,24 @@ table([['38 条成功样本的均值','对应输入','QRNAS 输出','评价方�
       [4.4,2.5,2.5,2.6])
 take('成功组的冲突减少，INF 和 RMSD 均未改善。成功组平均耗时约 149 秒。')
 
-page('Phase 5    /    分层结果','高质量输入只有 4 条，均值由一条改善主导',
-     '按原始 OST 输入 C3′ RMSD 低于 2 Å 筛选。纯神经两步使其中 3 条的 C3′ RMSD 略有增加。',
-     'reports/h20_audit/fixed.tsv     ·     reports/local_audit/violations_test67.tsv     ·     reports/phase5/stem_loop_summary.json',
-     '固定配对后，9C6J 和 9BZC 也进入这一分层。9OD4 的默认 lDDT 同时从 0.831 降到 0.782。分层结果受残基对应关系影响，不能证明模型能保护所有高质量输入。')
-sub=rows(audit/'fixed.tsv')
-g={(r['pdb'],r['model']):float(r['original_c3']) for r in sub}
+page('Phase 5    /    分层结果','6 条高质量输入中，3 条精修后 C3′ RMSD 增大',
+     '按编号评估，输入 C3′ RMSD 低于 2 Å 的靶标从 4 条增至 6 条。末列为两步减输入，负值更好。',
+     'reports/h20_audit/rescore/test_scores.tsv     ·     纯神经两步与原始输入逐条比较',
+     '9C6J 和 9BZC 新进入该分层。样本很少，不能据此宣称普遍保护高质量输入。环区历史汇总只覆盖 36 条，缺乏逐例配对资料。')
+g={k:float(r['c3_rmsd']) for k,r in scores.items()}
 table([['靶标','输入 C3′（Å）','两步后（Å）','变化（Å）']]+
-      [[i,f'{x:.3f}',f'{g[i,pure]:.3f}',f'{g[i,pure]-x:+.3f}'] for (i,m),x in g.items() if m=='input' and x<2],
-      [2.3,3.2,3.2,3.3],height=2.88)
-words(.67,5.31,12,.44,'环区分析只覆盖 36 条。纯神经与直接松弛的平均改善相差 0.0266 Å，缺少配对检验。',16,muted)
-take('9OD4 的 C3′ RMSD 降低 0.263 Å，默认 lDDT 却从 0.831 降至 0.782。')
+      [[i,f'{x:.4f}',f'{g[i,pure]:.4f}',f'{g[i,pure]-x:+.4f}'] for (i,m),x in g.items() if m=='input' and x<2],
+      [2.3,3.2,3.2,3.3],height=3.42,size=16)
+take('9OD4 的 C3′ RMSD 降低 0.264 Å，lDDT 却从 0.831 降至 0.779。')
 
-ost=rows(audit/'ost_replay.tsv')
-assert len(ost)==120 and all(r['match_c3']==r['match_lddt']=='1' for r in ost)
-page('复算验证    /    OST 与自写评测','FoldBench 的 120 条 C3′ 和默认 lDDT 均可重现',
-     '在 H20 原 OST 环境重新读取结构，逐条核对 15 个靶标的 8 种输入或输出，结果均吻合至三位小数。',
-     'reports/h20_audit/ost_replay.tsv     ·     reports/h20_audit/rmsd_replay.tsv     ·     reports/h20_audit/paired.tsv',
-     '普通评分的链映射与刚体拟合映射有 35 条不同。旧全原子评测只选第一对链。test67 另有 7 个靶标存在首位 GTP 过滤问题。9UW0 的四份输出在新严格口径下保留空值。')
-points([('OST 多链比对','35 条记录的普通映射与刚体拟合映射不同','C3′ RMSD 使用刚体映射。不能直接用普通评分的链映射替代。'),
-        ('项目全原子评测','修正首位 GTP 处理，无法核准的残基配对留空','test67 中有 7 个靶标受影响。9UW0 含修饰残基，4 份严格配对结果待核。'),
-        ('固定编号复核','test67 两步模型的全原子 RMSD 比直接松弛低 0.02945 Å','混合方案低 0.01885 Å。各方法使用相同的已知残基编号和公共重原子。')])
-take('历史分数可以重现。不同方法的结构变化要在同一套残基与链对应关系下比较。')
+page('复算验证    /    OST 与监督掩码','1,352 份结构的配对检查覆盖了哪些原子？',
+     '验证集 414 份，测试集 938 份。对每个靶标，各方法的全原子 RMSD 采用相同的实验监督掩码。',
+     'reports/h20_audit/rescore/README.md     ·     stereo_pairs.tsv     ·     reports/h20_audit/ost_replay.tsv',
+     '67 个测试靶标中有 10 个各有一个受监督 C3′ 未进入 OST 骨架评分，全原子仍按完整监督掩码。旧 AB 和旧 V3 分别有 21 条和 15 条经立体检查后无配对，OST 返回零分。独立 FoldBench15 的 120 项历史 C3′ 和 lDDT 均可复现。')
+points([('lDDT','立体检查后共核对 159,183 对残基，未发现位置错配','旧模型有 36 份结构经过滤后没有可比残基。表中保留 OST 实际返回的零分。'),
+        ('骨架与全原子','C3′ 和全原子各自拟合，监督掩码决定全原子范围','67 个靶标每组共 190,365 个受监督重原子。输入全原子 RMSD 与 .pt 记录吻合。'),
+        ('TM-score','OST 通过 USalign 独立比对结构','原测试表 804 个 TM-score 均复现到三位小数。该项没有强制按残基编号对齐。')])
+take('配对依据来自本项目的完整序列和已知位置，不能把编号规则直接推广到其他数据集。')
 
 page('证据范围    /    后续验证','哪些结论还需要新实验？',
      '审计核对了本地记录、H20 可读缓存与结构坐标。模型权重到完整预测的链条仍需重新运行。',
@@ -255,7 +265,7 @@ page('证据范围    /    后续验证','哪些结论还需要新实验？',
 points([('端到端速度','纯神经两步计时 0.443 秒，直接松弛成功项平均 4.784 秒','两边包含的准备步骤不同，需统一起止点、硬件和失败处理后再报告倍数。'),
         ('新模型能力','N5、N6、N8 的结果仅来自 8 条样本的过拟合','QA 的 AUROC 为 0.977，但标签取决于样本来源，且两组评分定义不同。'),
         ('复现优先级','用锁定权重重推代表样本，再复查全部 67 条','保留原始输入和失败日志，独立验证 NaN、计时、重复种子与家族外泛化。')])
-take('当前最有证据支持的是混合方案对默认 lDDT 的小幅提升。')
+take('截至本次复核，第 8 轮只有验证结果。测试集结论仅适用于已有结构。')
 
 path=root/'PPT/ABRefine_RNA_实验复核与组会汇报_20261218.pptx'
 deck.save(path)
