@@ -10,6 +10,7 @@ from provenance import atoms, rmsd, OLD, read, R, PURE, HYBRID, OM, boot, pvalue
 folder=out/(out/'cache/latest').read_text().strip()
 data=json.loads((folder/'evidence.json').read_text())
 sys.path.insert(0,str(R.parent))
+from abrefine_rna.evaluation.evaluate_suite import compute_all_atom_rmsd_from_cifs as joint_rmsd
 from legacy_rmsd import compute_all_atom_rmsd_from_cifs
 from compare_c3_mapping import leading_gtp,measure,backbone_ids
 
@@ -93,7 +94,8 @@ for split,sub,rep in [('test67','phase5_test_frozen','eval_test_frozen_67'),('fb
                     mapping=ost_pairs(rec,x,y,omit)
                     c3_replayed=measure(x,y,mapping)[0] if mapping else float('nan')
                     aa_replayed,k=compute_all_atom_rmsd_from_cifs(files[m],base/'native.cif',rec)
-                    replay.append(dict(pdb=pid,model=m,pairs=len(mapping),shifted=sum(i!=j for i,j in mapping),
+                    joint,jn=joint_rmsd(files[m],base/"native.cif",rec)
+                    replay.append(dict(pdb=pid,model=m,joint_aa=joint,joint_atoms=jn,pairs=len(mapping),shifted=sum(i!=j for i,j in mapping),
                           excluded_leading_gtp=omit,calc_c3=c3_replayed,reported_c3=rec['rmsd'],
                           c3_ok=int(abs(c3_replayed-rec['rmsd'])<.000501),calc_aa=aa_replayed,
                           reported_aa=g[m]['all_atom_rmsd'],matched=k,
@@ -130,6 +132,9 @@ for split,sub,rep in [('test67','phase5_test_frozen','eval_test_frozen_67'),('fb
                 stats.append(dict(split=split,subset=group,n=len(ids),model=m,control=OM,metric=metric,mean=round(x.mean(),7),
                                   control_mean=round(y.mean(),7),improvement=round(d.mean(),7),ci_low=round(lo,7),ci_high=round(hi,7),
                                   wins=int(sum(d>1e-9)),ties=int(sum(abs(d)<=1e-9)),losses=int(sum(d< -1e-9)),p=f'{pvalue(d.round(12)):.6g}'))
+assert len(replay)==268 and all(r['aa_ok'] and r['c3_ok'] for r in replay)
+assert len(cachechecks)==924 and not any(r['mismatch'] for r in cachechecks)
+assert sum(not r['missing'] and r['standard']=='SUCCESS' and r['ns']=='SUCCESS' for r in cachechecks)>=723
 print('replay',len(replay),Counter((r['c3_ok'],r['aa_ok']) for r in replay))
 for filename,rows in [('rmsd_replay.tsv',replay),('cache_checks.tsv',cachechecks),('openmm_status.tsv',logs),('fixed.tsv',fixed),('paired.tsv',stats),('9C6J_ost_pairs.tsv',align)]:
     save(filename,rows)

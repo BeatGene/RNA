@@ -11,7 +11,7 @@ class EvaluatorAudit(unittest.TestCase):
     def test_joint_fit_and_missing_alignment(self):
         rec = {'chain_mapping': {'A':'B','B':'A'},
                'aln': ['>reference:B\nA\n>model:A\nA', '>reference:A\nU\n>model:B\nU']}
-        def extract(path, chain, strict):
+        def extract(path, chain, strict, expected_seq):
             self.assertTrue(strict)
             z = 0 if chain == 'A' else (2 if path == 'model' else 6)
             return [{'P':[0,1,z], 'O':[1,0,z], 'C':[0,0,z]}]
@@ -24,6 +24,16 @@ class EvaluatorAudit(unittest.TestCase):
             self.assertIsNone(ev.aligned_coordinates('model','ref',rec))
             rec['aln'].pop()
             self.assertIsNone(ev.aligned_coordinates('model','ref',rec))
+
+    def test_terminal_gtp_requires_sequence_match(self):
+        with TemporaryDirectory() as temp:
+            f = Path(temp)/'rna.cif'
+            tags = 'group_PDB label_atom_id label_comp_id label_seq_id Cartn_x Cartn_y Cartn_z'
+            f.write_text('loop_\n' + ''.join('_atom_site.'+k+'\n' for k in tags.split())
+                         + 'HETATM P GTP 1 1 2 3\nATOM P U 2 2 3 4\n')
+            self.assertEqual(len(ev._extract_chain_residues_cif(f,'A',True,'U')),1)
+            self.assertEqual(len(ev._extract_chain_residues_cif(f,'A',True,'C')),2)
+            self.assertEqual(len(ev._extract_chain_residues_cif(f,'B',True,'U')),0)
 
     def test_no_stale_score(self):
         with TemporaryDirectory() as temp:

@@ -1,3 +1,5 @@
+> **2026-12-18 复核更新**　[实验复核](reports/h20_audit/RESULTS.md)、[新版组会汇报](PPT/ABRefine_RNA_实验复核与组会汇报_20261218.pptx)和[运行边界](docs/H20_TASK.md)优先。下文旧排班、账号和启动命令为历史记录。当前 H20 仅限只读，不自动启动训练或松弛。
+
 # ABRefine-RNA 下一阶段候选研究路线图（Phase 6+ 备选池）
 
 > **定位**：基于 Phase 0–5 终审成果（[RNA_ABREFINE_PLAN.md](file:///Users/fudanxth/Learning/Laboratory/Admis/graduate_first/RNA/RNA_ABREFINE_PLAN.md)、[Phase5_20261215_最终总结汇报.pptx](file:///Users/fudanxth/Learning/Laboratory/Admis/graduate_first/RNA/PPT/Phase5_20261215_最终总结汇报.pptx)）与开题报告（`夏庭浩-基于深度学习的RNA结构精化_第三版.doc`）对账整理的**增量扩展与补强备选清单**，供后续决策挑选并启动下一阶段研究。  
@@ -69,7 +71,7 @@
   1. **微观层**：保留现有 `6 Å / k=24` 全原子 EquiformerV2 消息传递（专注键长、键角、碱基堆积与局部 clash）；
   2. **介观层（残基级）**：在同一前向中并行维护一条轻量残基级图（仅以每残基 `C4'` 为节点，节点数缩减 **22×**），连接 `15–30 Å` 空间近邻边 + 序列相对位置边 + 输入结构提取的碱基配对边；
   3. **双向跨尺度耦合**：每层通过轻量 Pooling（原子→残基）与 Broadcast（残基→原子）融合中长程结构域上下文，再输出 SE(3) 等变全原子位移。
-- **验收标准**：在保持秒级推理与 `0/0/0` 违例的前提下，使 `val_clean` 与 `test_frozen` 的 **`C3′ RMSD` 降幅翻倍以上且 `TM-score` / `GDT-TS` 实现统计显著正提升**。
+- **验收标准**：在统一端到端计时并同时报告三项违例中位数与受影响靶标比例的前提下，使 `val_clean` 与 `test_frozen` 的 **`C3′ RMSD` 降幅翻倍以上且 `TM-score` / `GDT-TS` 实现统计显著正提升**。
 
 ### N6. 显式 RNA 碱基配对与 $\pi\text{-}\pi$ 堆叠几何先验损失
 - **问题根因**：当前 `RNALocalDistanceLoss` 对 15 Å 内全部重原子对一视同仁，尚未显式刻画 RNA 最核心的二级/三级稳定作用力——**碱基氢键共面配对**与**相邻碱基平面 $\pi\text{-}\pi$ 堆叠**。

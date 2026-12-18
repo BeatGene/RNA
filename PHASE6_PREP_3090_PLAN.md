@@ -1,3 +1,5 @@
+> **2026-12-18 复核更新**　[实验复核](reports/h20_audit/RESULTS.md)、[新版组会汇报](PPT/ABRefine_RNA_实验复核与组会汇报_20261218.pptx)和[运行边界](docs/H20_TASK.md)优先。下文旧排班、账号和启动命令为历史记录。当前 H20 仅限只读，不自动启动训练或松弛。
+
 # Phase 6 Prep：H20 空窗期 3090 预研、核心代码开发与工具链建设计划
 
 > **定位**：在主节点 `dubhe`（H20，含 `best_ost.pt` 与 15 万训练 `.pt`）暂时不可达的空窗期，充分利用 **本机已保存的 850 个真实 RNA `.cif`（`val 103` + `test_frozen 67`）** 与 **备选节点 `rtx3090`（`ssh rtx3090`，64 CPU / 4.6 TB 盘 / 最多同时使用 3–4 张 RTX 3090 24 GiB）**，提前完成下一阶段（[RNA_NEXT_STAGE_ROADMAP.md](file:///Users/fudanxth/Learning/Laboratory/Admis/graduate_first/RNA/RNA_NEXT_STAGE_ROADMAP.md)）所有**不依赖 `dubhe` 权重与全量训练集**的高价值开发、评测管线与小样本 GPU 冒烟闭环，确保 H20 一旦重新开放即可 0 等待直接满速开训与终评。  
@@ -103,21 +105,21 @@
 |---|---|---|---|---|
 | **Step 6.0** | `rtx3090` 离线装包、同步 850 `.cif` 与基线单测 | `DONE` | `/remote-home/tinghaoxia/True_XiaTinghao/{wheels,RNA,work/local_cifs}`（2026-12-16 已整体迁移至持久化目录）、纯 PyTorch 半径图回退 | **PASS**（`pytest` 全绿，单卡 CUDA 正常） |
 | **Step 6.1** | N4：PDB CCD / CCP4 标准刚体模板重构与误差审计 | `DONE` | `rna_ccd_templates.json`、`build_ccd_templates.py`、`reports/phase6_prep/ccd_vs_empirical_template_audit.{tsv,json}` 与 300-DPI 图 | **PASS**（碱基/磷酸偏差 `0.0070–0.0127 Å < 0.025 Å`，170 native 上碱基与磷酸天然残差全面更低） |
-| **Step 6.2** | N5/N6/N8/N1 核心模块开发 + 3–4 张 3090 并行冒烟与 Profiling | `DONE` | `cif_loader.py`、`hierarchical_equiformer.py`、`base_interaction_loss.py`、`ot_cfm.py`、`qa_gate.py`、`smoke_phase6_3090.py` 与 300-DPI 图 | **PASS**（SE(3) `<1e-5`；8 样本 `val_clean` 过拟合 N5 `-63.1%`/RB `0.087`、N6 `-75.4%`/RB `0.066`、N8 `-56.2%`/RB `0.336`，VRAM `<=11.4 GiB`，0 NaN；N1 QA AUROC `0.9773` / Legacy-AB `0.9928`） |
-| **Step 6.3** | N2 自包含 INF 评测器 + N3 QRNAS 外部基线预跑 | `DONE` | `rna_interactions.py`、`run_qrnas_baseline.py`、`test_frozen_inf_baseline.tsv`、`qrnas_test_frozen_runtime.tsv` 与 300-DPI 图 | **PASS**（INF 单测全绿；`test_frozen (67)` 4 模型 INF 产出；QRNAS 均值 `240.5 s/RNA`、中位 clash -82% 但 C3' RMSD 0 改善） |
+| **Step 6.2** | N5/N6/N8/N1 核心模块开发 + 3–4 张 3090 并行冒烟与 Profiling | `DONE` | `cif_loader.py`、`hierarchical_equiformer.py`、`base_interaction_loss.py`、`ot_cfm.py`、`qa_gate.py`、`smoke_phase6_3090.py` 与 300-DPI 图 | **PASS**（SE(3) `<1e-5`；8 样本 `val_clean` 过拟合 N5 `-63.1%`/RB `0.087`、N6 `-75.4%`/RB `0.066`、N8 `-56.2%`/RB `0.336`，VRAM `<=11.4 GiB`，0 NaN；N1 按来源构造代理标签、两侧评分定义不同，不能代表实际退化检测。代理 AUROC `0.9773` / Legacy-AB `0.9928`） |
+| **Step 6.3** | INF 评测与 QRNAS 对照 | 部分完成 | [分组表](reports/h20_audit/qrnas_by_status.tsv) | 67 次尝试共 38 条成功、10 条部分输出、19 条超时回退。成功组平均 149 秒，冲突减少，INF 与 C3′ RMSD 均未改善。 |
 | **Step 6.4** | N9 `abrefine-rna` CLI 工具链 + 演示界面 + H20 一键衔接脚本 | `DONE` | `pyproject.toml`、`abrefine_rna/cli.py`、`README_CLI.md`、3D Viewer B-factor/QA/INF 升级、`scripts/h20_resume_kit/` | **PASS**（CLI 4 子命令端到端单测通过；全套 15 项单元测试全绿；H20 衔接脚本语法与 dry-run 全通过） |
-| **Step 6.5** | 阶段组会 PPT（`ppt-make`）+ 清理 GPU + Git 归档 | `DONE` | `PPT/Phase6Prep_20261215_空窗期架构与工具链进展.pptx`、`reports/phase6_prep/ppt_qa_report.md` | **PASS**（6 卡 3090 占卡 `0 MiB / 0%`，临时文件清空，PPTX 10 页 `0/0/0` 审计通过，Git 已推送） |
+| **Step 6.5** | 阶段组会 PPT（`ppt-make`）+ 清理 GPU + Git 归档 | `DONE` | `PPT/archive/20261215/Phase6Prep_20261215_空窗期架构与工具链进展.pptx`、`reports/phase6_prep/ppt_qa_report.md` | **PASS**（6 卡 3090 占卡 `0 MiB / 0%`，临时文件清空，PPTX 10 页 `0/0/0` 审计通过，Git 已推送） |
 
-### 断点快照（任何休眠 / 终止前必须更新）
+### 2026-12-16 历史交接记录
 - **最后更新时间**：2026-12-16 00:55
-- **当前所处阶段**：**Phase 6 Prep（Step 6.0 – Step 6.5）已全部圆满收官，且 `rtx3090` 全部文件已迁移至持久化目录 `/remote-home/tinghaoxia/True_XiaTinghao/`**
+- **当前所处阶段**：**Phase 6 Prep（Step 6.0 – Step 6.5）记录归档，QRNAS 有 29 条未完整完成，且 `rtx3090` 全部文件已迁移至持久化目录 `/remote-home/tinghaoxia/True_XiaTinghao/`**
 - **当前活动节点**：`rtx3090`（`root@10.176.26.91 -p 8`，全部 6 张 RTX 3090 已归零 `0 MiB / 0%`，本地与 `/remote-home/tinghaoxia/True_XiaTinghao/RNA` 代码 100% 同步）
 - **远端运行中任务**：无
 - **关键工程排雷记录**：
   1. 解决无 `torch_cluster` 环境的离线兼容性：在 `abrefine_rna/data/dataset.py` 加入纯 PyTorch GPU/CPU 分块半径图回退；
   2. 通过 3090 过拟合闭环捕获并修复 `HierarchicalABRefineRNAModel` 中 `vec_gate=0` + `meso_disp_proj=0` 双重零初始化导致的介观梯度死锁，已加单测防回归；
   3. 修复 `models/__init__.py` 与 `losses/__init__.py` 间的循环导入问题，并为 `OTCFMRefiner` 引入低方差分层时间采样（Stratified $t$ + 15% $t=0$ 锚点）。
-- **下一步立即执行动作（待主节点 `dubhe` H20 重新开放后）**：
+- **先前拟定的启动命令（当前借用账号禁用）**：
   1. 运行 `bash scripts/h20_resume_kit/01_backup_critical_from_dubhe.sh` 立即备份 Phase 3/4/5 核心权重与终审结构到本地；
   2. 运行 `bash scripts/h20_resume_kit/02_run_routeA_paper_sprint.sh` 补齐 3-seed、CCD 复训、全模型 INF 与 QRNAS 的 OST 2.8.0 主表；
   3. 运行 `bash scripts/h20_resume_kit/03_run_routeB_innovations.sh` 在全量 15 万 decoy 上启动 N5/N6/N8 与 N5+N6 联合消融。

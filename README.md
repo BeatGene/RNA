@@ -1,3 +1,9 @@
+## ABRefine-RNA 实验复核
+
+[逐项复核与确认状态](GEMINI_AUDIT_20261218.md) · [新版组会汇报](PPT/ABRefine_RNA_实验复核与组会汇报_20261218.pptx) · [实验复核](reports/h20_audit/RESULTS.md) · [复算命令与权限](docs/H20_TASK.md)
+
+冻结测试集 67 条，混合方案相比直接 OpenMM 平均提高默认 lDDT 0.00560。纯神经两步的差异未达显著。旧版组会材料仅用于追溯。
+
 # Code
 ## Download_PDB_RAW 
 alignment_pdb_ids_not_in_experimental_pure_rna.xlsx 5个原来脚本判断为纯RNA实际不是的PDB_id 

@@ -141,11 +141,12 @@ def _parse_cif_line(line: str) -> List[str]:
     return tokens
 
 
-def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None, strict: bool = False) -> List[Dict[str, np.ndarray]]:
+def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None, strict: bool = False, expected_seq: Optional[str] = None) -> List[Dict[str, np.ndarray]]:
     """Pure-Python fast mmCIF _atom_site parser returning ordered residues as {atom_name: xyz} dicts (heavy atoms only)."""
     tags: List[str] = []
     in_atom_site = False
     reading_rows = False
+    residue_names = {}
     chains_by_label: Dict[str, Dict[Tuple[str, str], Dict[str, np.ndarray]]] = {}
     chains_by_auth: Dict[str, Dict[Tuple[str, str], Dict[str, np.ndarray]]] = {}
     idx_group = idx_atom = idx_el = idx_lchain = idx_achain = idx_lseq = idx_aseq = idx_ins = idx_alt = idx_model = -1
@@ -177,6 +178,7 @@ def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None
                 idx_group = tag_map.get("_atom_site.group_PDB", -1)
                 idx_atom = tag_map.get("_atom_site.label_atom_id", tag_map.get("_atom_site.auth_atom_id", -1))
                 idx_el = tag_map.get("_atom_site.type_symbol", -1)
+                idx_comp = tag_map.get("_atom_site.label_comp_id", -1)
                 idx_lchain = tag_map.get("_atom_site.label_asym_id", -1)
                 idx_achain = tag_map.get("_atom_site.auth_asym_id", idx_lchain)
                 idx_lseq = tag_map.get("_atom_site.label_seq_id", -1)
@@ -224,11 +226,15 @@ def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None
                 ach = parts[idx_achain] if idx_achain >= 0 else lch
                 cdict_l = chains_by_label.setdefault(lch, {})
                 rdict_l = cdict_l.setdefault(res_key, {})
+                if expected_seq is not None and idx_comp >= 0:
+                    residue_names[id(rdict_l)] = parts[idx_comp]
                 if atom_name not in rdict_l:
                     rdict_l[atom_name] = xyz
                 if ach != lch:
                     cdict_a = chains_by_auth.setdefault(ach, {})
                     rdict_a = cdict_a.setdefault(res_key, {})
+                    if expected_seq is not None and idx_comp >= 0:
+                        residue_names[id(rdict_a)] = parts[idx_comp]
                     if atom_name not in rdict_a:
                         rdict_a[atom_name] = xyz
 
@@ -242,7 +248,14 @@ def _extract_chain_residues_cif(cif_path: Path, chain_name: Optional[str] = None
         chosen = max(chains_by_label.values(), key=len)
     if not chosen:
         return []
-    return list(chosen.values())
+    result = list(chosen.values())
+    if expected_seq is not None and len(result) == len(expected_seq) + 1:
+        # OST can omit terminal GTP. Only trim when the complete remaining
+        # canonical sequence agrees with this side of its actual alignment.
+        names = [residue_names.get(id(r), "?") for r in result]
+        if names[0] == "GTP" and "".join(names[1:]) == expected_seq:
+            result = result[1:]
+    return result
 
 
 def aligned_coordinates(model_cif, native_cif, ost_std, atom_filter=None):
@@ -268,7 +281,7 @@ def aligned_coordinates(model_cif, native_cif, ost_std, atom_filter=None):
             return None
         residues = []
         for path, name, seq in ((native_cif, chain, rseq), (model_cif, mapping[chain], mseq)):
-            chain_res = _extract_chain_residues_cif(path, name, strict=True)
+            chain_res = _extract_chain_residues_cif(path, name, strict=True, expected_seq=seq.replace("-", ""))
             n = len(seq.replace("-", ""))
             if not n or len(chain_res) != n:
                 return None

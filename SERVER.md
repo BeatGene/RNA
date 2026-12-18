@@ -1,4 +1,6 @@
-# ~/abrefine_rna（新版模块化核心代码包，与本地强一致同步）
+> **2026-12-18 复核更新**　[实验复核](reports/h20_audit/RESULTS.md)、[新版组会汇报](PPT/ABRefine_RNA_实验复核与组会汇报_20261218.pptx)和[运行边界](docs/H20_TASK.md)优先。下文旧排班、账号和启动命令为历史记录。当前 H20 仅限只读，不自动启动训练或松弛。
+
+# ~/abrefine_rna（新版模块化核心代码包，历史路径）
 ~/abrefine_rna/constants.py            RNA 原子词表与化学刚体分组常量
 ~/abrefine_rna/geometry/               向量化 FP32 批 Kabsch、共识刚体模板与局部 Frame 碱基重建
 ~/abrefine_rna/models/                 ABRefineRNAModel (l=2 EquiformerV2, 2.15M)、TorchMDNetRNAModel (l=1 对照, 2.03M) 与 EMA 管理器
@@ -7,11 +9,11 @@
 ~/abrefine_rna/scripts/                train_abrefine.py、infer_iterative.py、infer_raw_cif.py、openmm_short_relax.py、build_phase4_aug_decoys.py 等
 ~/abrefine_rna/tests/                  6 项核心单元测试（SE(3) 等变、FP32 稳定性、批 SVD、LocalDist 不变性、平底护栏梯度）
 
-# ~/data_manifests（冻结官方数据切分与索引清单，与本地强一致同步）
-~/data_manifests/val_clean.tsv                 69 条严格无同源泄漏主验证集（Phase 1-4 唯一调参基准）
+# ~/data_manifests（冻结官方数据切分与索引清单，历史路径）
+~/data_manifests/val_clean.tsv                 69 条通过既定序列筛查的主验证样本（Phase 1-4 唯一调参基准）
 ~/data_manifests/val_overlap.tsv               34 条与 train 同源重叠验证集（仅作辅助观察）
-~/data_manifests/test_frozen.tsv               67 条冻结独立测试集（含 9 条 FoldBench 单链，Phase 5 一次性终审）
-~/data_manifests/foldbench_15.tsv              15 条 FoldBench monomer RNA 外部跨预测器基准（含 6 条完全未见 OOD）
+~/data_manifests/test_frozen.tsv               67 条冻结测试集（9 条与 FoldBench 同 ID，另见 3 条训练重叠风险）
+~/data_manifests/foldbench_15.tsv              15 条 FoldBench，含 5 个多链映射，6 条 ID 不在 test67 中
 ~/data_manifests/split_audit_summary.json      全序列同源性审计汇总
 ~/data_manifests/train_pt_index.json           758 条训练 PDB / 151,220 个多尺度 decoy 快速索引（Phase 1）
 ~/data_manifests/train_pt_index_phase4_aug.json 训练集内 40 条最长 RNA (174–704 nt) × 3 = 120 条 OpenMM 物理弛豫长链扩增索引（Phase 4）
@@ -26,7 +28,7 @@
 ~/abrefine_rna_runs/phase5_test_frozen/                      Phase 5 test_frozen (67) 全部 12 组模型精修输出结构 (.cif)
 ~/abrefine_rna_runs/phase5_foldbench_15/                     Phase 5 foldbench_15 (15/15) 零预处理直接 mmCIF 精修结构 (.cif)
 
-# ~/reports（轻量化实验汇总表、分层统计与 300-DPI 图表，与本地强一致同步；ost_cache 仅留远端）
+# ~/reports（轻量化实验汇总表、分层统计与 300-DPI 图表，历史路径；ost_cache 仅留远端）
 ~/reports/phase0/                          Phase 0 双口径诊断与基线六指标汇总表
 ~/reports/phase1/                          Phase 1 刚体模板、11.8× 提速 Profiling 与 Gate 1 冒烟验证
 ~/reports/phase2/                          Phase 2 R1 vs R2 vs R3 范式对决、Flat-Bottom 审计与图表
@@ -151,4 +153,4 @@
   - `/remote-home/tinghaoxia/True_XiaTinghao/wheels`（21 MB）：离线安装 wheel 缓存（11 个 py310/manylinux2014 wheel，未覆写 CUDA `torch 2.2.1`）
   - `/remote-home/tinghaoxia/True_XiaTinghao/work/local_cifs`（547 MB）：从本机同步的 `val (103)` + `test_frozen (67)` 850 个真实 `.cif`
   - `/remote-home/tinghaoxia/True_XiaTinghao/work/QRNAS-master`（5.0 MB）：离线编译好的官方 `QRNA` 二进制与 Amber 力场参数目录
-  - `/remote-home/tinghaoxia/True_XiaTinghao/work/runs/qrnas_test_frozen`（16 MB）：`test_frozen (67)` 的 QRNAS-500 外部基线精化 `.cif`（留存待 H20 开放后一键过 OST 2.8.0 并入主表；原 `/root/{RNA,work,wheels}` 已清理，6 张 GPU 占用 `0 MiB / 0%`）
+  - `/remote-home/tinghaoxia/True_XiaTinghao/work/runs/qrnas_test_frozen`（16 MB）：`test_frozen (67)` 的 QRNAS-500 尝试（38 完整、10 超时部分、19 超时回退） `.cif`（留存待 H20 开放后一键过 OST 2.8.0 并入主表；原 `/root/{RNA,work,wheels}` 已清理，6 张 GPU 占用 `0 MiB / 0%`）

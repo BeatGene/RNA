@@ -8,6 +8,18 @@
 
 仅使用获准读取的项目路径。远端不写文件、不开 tmux、不跑 GPU。后续重推前需明确获准使用的独立目录、时间和卡号，在空闲且有授权时才启动。隔离新旧输出，记录软件版本、输入与权重哈希、逐条耗时与失败原因。先复查 9C6J、9ISV、8FB3、九次回退和随机对照，再扩至全部；任何新参数、失败修复与重评必须另表报告。检查点和运行日志不能替代从权重重推。
 
+## 补查步骤
+
+当前完整快照名为 snapshot.YQOkQ0Ze。每轮摘要校验要求快照中的训练文件哈希不变。refresh 包含训练摘要采集，原环境重新评分单独执行。旧快照没有逐轮摘要时先运行第一条命令。第二条仅在需要重新评分时运行，限定单线程 CPU 环境，不把新分数写回服务器。第三条离线验证当前快照的结构与旧 JSON 哈希、分数精度及已有重评记录。
+
+```bash
+bash reports/h20_audit/check_history.sh
+bash reports/h20_audit/replay_ost.sh
+bash scripts/h20_audit.sh verify
+```
+
+从 [16 项复核报告](../GEMINI_AUDIT_20261218.md)查看本次确认状态。只有原始结构、统计证据或补跑结果足以支持结论时才更新确认状态。
+
 ## Mac 命令
 
 在仓库根目录启动。当前机器的连接参数已留在 Git 忽略的 reports/h20_audit/cache/connection。新机器通过环境变量 H20_USER、H20_SOCKET 指定获准身份及专用控制套接字，勿写入口令。Python 默认使用 ~/anaconda3/bin/python，可用 AUDIT_PYTHON 覆盖。需要 NumPy、SciPy，序列复核另需 Biopython 1.83。坐标回放依赖本机未跟踪的旧 CIF 和 viewer_manifest.json，缺失时不能完整复现。
