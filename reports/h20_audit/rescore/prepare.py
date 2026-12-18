@@ -14,10 +14,12 @@ methods=['input']+['ep%02d'%i for i in (2,4,6,8,10)]
 if split=='test':
     methods=sorted({r['model'] for r in csv.DictReader((root/'reports/phase5/eval_test_frozen_67/per_target.tsv').open(),delimiter='\t')})
     assert len(methods)==12
+    methods.extend(["abrefine_aug_1step","rb08d4_1step"])
 if 'input_only' in sys.argv: methods=['input']
+if 'legacy' in sys.argv: methods=['v3_epoch49','abrefine_epoch06']
 done=set()
 log=cache/(split+'.log')
-if log.is_file():
+if log.is_file() and 'stereo' not in sys.argv:
     for l in log.open():
         if l.startswith('RESULT '):
             r=json.loads(l[7:])

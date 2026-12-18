@@ -108,7 +108,7 @@ def process(job):
     return out
 
 
-jobs=json.loads(gzip.decompress(base64.b64decode(payload)))
+jobs=json.loads(gzip.decompress(base64.b64decode(payload))) if __name__=="__main__" else []
 if jobs:
     from multiprocessing import get_context
     with get_context('fork').Pool(1 if all(j['methods']==['input'] for j in jobs) else 3) as pool:

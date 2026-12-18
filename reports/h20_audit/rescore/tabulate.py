@@ -25,6 +25,7 @@ def tabulate(split):
     assert len(ids)==len(set(ids))==(69 if val else 67)
     methods=['input']+['ep%02d'%i for i in (2,4,6,8,10)] if val else sorted(
         {r['model'] for r in read(root/'reports/phase5/eval_test_frozen_67/per_target.tsv')})
+    if not val: methods.extend(["abrefine_aug_1step","rb08d4_1step"])
     scores={}
     errors={}
     for line in (cache/(split+'.log')).open():
