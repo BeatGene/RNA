@@ -1,0 +1,30 @@
+{
+  "val69_ep06_1step_repro_vs_hist": {
+    "n_targets": 69,
+    "mean_of_mean_diff_a": 0.006683,
+    "max_of_mean_diff_a": 0.009241,
+    "max_atom_diff_a": 0.676401,
+    "mean_rmsd_a": 0.009977
+  },
+  "val69_ep10_1step_repro_vs_hist": {
+    "n_targets": 69,
+    "mean_of_mean_diff_a": 0.017173,
+    "max_of_mean_diff_a": 0.020654,
+    "max_atom_diff_a": 1.16669,
+    "mean_rmsd_a": 0.021983
+  },
+  "test67_ep06_1step_repro_vs_hist": {
+    "n_targets": 67,
+    "mean_of_mean_diff_a": 0.006559,
+    "max_of_mean_diff_a": 0.008189,
+    "max_atom_diff_a": 0.898014,
+    "mean_rmsd_a": 0.009447
+  },
+  "test67_ep06_2step_repro_vs_hist": {
+    "n_targets": 67,
+    "mean_of_mean_diff_a": 0.008491,
+    "max_of_mean_diff_a": 0.01092,
+    "max_atom_diff_a": 0.850519,
+    "mean_rmsd_a": 0.011504
+  }
+}

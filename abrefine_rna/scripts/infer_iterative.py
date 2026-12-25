@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -139,10 +140,15 @@ def main() -> None:
     model, _ = build_model_from_ckpt(ckpt, extra_dim, device)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    timings = []
+    timings_gpu = []
+    timings_e2e = []
+    timings_prep = []
+    timings_write = []
     disps = []
+    per_target_rows = []
 
     for pdb_id, length, pt_path in items:
+        t_e2e_start = time.perf_counter()
         s = prepare_sample_from_pt(pt_path, representation=rep, use_rnafm=use_rnafm, use_confidence=use_conf, is_train=False)
         b = collate_rna_batch([s])
         pos = b["pos_pred"].to(device)
@@ -156,7 +162,8 @@ def main() -> None:
 
         if device.type == "cuda":
             torch.cuda.synchronize()
-        t0 = time.perf_counter()
+        t_gpu_start = time.perf_counter()
+        prep_sec = t_gpu_start - t_e2e_start
 
         for step_scale in scales:
             edge_index = build_dynamic_edges_gpu(
@@ -168,10 +175,9 @@ def main() -> None:
 
         if device.type == "cuda":
             torch.cuda.synchronize()
-        elapsed = time.perf_counter() - t0
-        timings.append(elapsed)
+        t_gpu_end = time.perf_counter()
+        gpu_sec = t_gpu_end - t_gpu_start
         total_disp = float((pos - pos_orig).norm(dim=-1).mean().item())
-        disps.append(total_disp)
 
         refined_local = pos.cpu() + s["centroid"].unsqueeze(0)
         if rep == "r2":
@@ -186,7 +192,33 @@ def main() -> None:
             )
         else:
             refined_all = refined_local
-        write_refined_cif(pt_path, refined_all, args.output_dir / f"{pdb_id}.cif")
+        out_cif = args.output_dir / f"{pdb_id}.cif"
+        write_refined_cif(pt_path, refined_all, out_cif)
+        t_e2e_end = time.perf_counter()
+        write_sec = t_e2e_end - t_gpu_end
+        e2e_sec = t_e2e_end - t_e2e_start
+
+        timings_gpu.append(gpu_sec)
+        timings_e2e.append(e2e_sec)
+        timings_prep.append(prep_sec)
+        timings_write.append(write_sec)
+        disps.append(total_disp)
+        per_target_rows.append({
+            "pdb_id": pdb_id,
+            "length": length,
+            "prep_sec": round(prep_sec, 4),
+            "gpu_sec": round(gpu_sec, 4),
+            "write_sec": round(write_sec, 4),
+            "e2e_sec": round(e2e_sec, 4),
+            "mean_disp_a": round(total_disp, 5),
+            "out_sha256": hashlib.sha256(out_cif.read_bytes()).hexdigest(),
+        })
+
+    with (args.output_dir / "infer_per_target.tsv").open("w", encoding="utf-8", newline="") as f:
+        if per_target_rows:
+            w = csv.DictWriter(f, fieldnames=list(per_target_rows[0].keys()), delimiter="\t")
+            w.writeheader()
+            w.writerows(per_target_rows)
 
     summary = {
         "checkpoint": str(args.checkpoint),
@@ -194,8 +226,12 @@ def main() -> None:
         "n_targets": len(items),
         "num_steps": n_steps,
         "step_scales": scales,
-        "mean_gpu_sec_per_rna": round(sum(timings) / max(1, len(timings)), 4),
-        "max_gpu_sec_per_rna": round(max(timings), 4) if timings else 0.0,
+        "mean_prep_sec_per_rna": round(sum(timings_prep) / max(1, len(timings_prep)), 4),
+        "mean_gpu_sec_per_rna": round(sum(timings_gpu) / max(1, len(timings_gpu)), 4),
+        "max_gpu_sec_per_rna": round(max(timings_gpu), 4) if timings_gpu else 0.0,
+        "mean_write_sec_per_rna": round(sum(timings_write) / max(1, len(timings_write)), 4),
+        "mean_e2e_sec_per_rna": round(sum(timings_e2e) / max(1, len(timings_e2e)), 4),
+        "max_e2e_sec_per_rna": round(max(timings_e2e), 4) if timings_e2e else 0.0,
         "mean_total_disp_a": round(sum(disps) / max(1, len(disps)), 4),
     }
     (args.output_dir / "infer_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

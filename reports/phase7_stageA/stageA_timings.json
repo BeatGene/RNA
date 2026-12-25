@@ -1,0 +1,166 @@
+{
+  "val69_ep06_1step": {
+    "checkpoint": "/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/best_ost.pt",
+    "manifest": "/storage9920/home/tinghao.xia/data_manifests/val_clean.tsv",
+    "n_targets": 69,
+    "num_steps": 1,
+    "step_scales": [
+      1.0
+    ],
+    "mean_prep_sec_per_rna": 0.0303,
+    "mean_gpu_sec_per_rna": 0.0983,
+    "max_gpu_sec_per_rna": 0.6745,
+    "mean_write_sec_per_rna": 0.0209,
+    "mean_e2e_sec_per_rna": 0.1496,
+    "max_e2e_sec_per_rna": 0.8338,
+    "mean_total_disp_a": 0.1757
+  },
+  "val69_ep10_1step": {
+    "checkpoint": "/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/last.pt",
+    "manifest": "/storage9920/home/tinghao.xia/data_manifests/val_clean.tsv",
+    "n_targets": 69,
+    "num_steps": 1,
+    "step_scales": [
+      1.0
+    ],
+    "mean_prep_sec_per_rna": 0.0305,
+    "mean_gpu_sec_per_rna": 0.0966,
+    "max_gpu_sec_per_rna": 0.5819,
+    "mean_write_sec_per_rna": 0.0223,
+    "mean_e2e_sec_per_rna": 0.1495,
+    "max_e2e_sec_per_rna": 0.8332,
+    "mean_total_disp_a": 0.3039
+  },
+  "test67_ep06_1step": {
+    "checkpoint": "/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/best_ost.pt",
+    "manifest": "/storage9920/home/tinghao.xia/data_manifests/test_frozen.tsv",
+    "n_targets": 67,
+    "num_steps": 1,
+    "step_scales": [
+      1.0
+    ],
+    "mean_prep_sec_per_rna": 0.0423,
+    "mean_gpu_sec_per_rna": 0.118,
+    "max_gpu_sec_per_rna": 0.6215,
+    "mean_write_sec_per_rna": 0.0272,
+    "mean_e2e_sec_per_rna": 0.1876,
+    "max_e2e_sec_per_rna": 0.7327,
+    "mean_total_disp_a": 0.1469
+  },
+  "test67_ep06_2step": {
+    "checkpoint": "/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/best_ost.pt",
+    "manifest": "/storage9920/home/tinghao.xia/data_manifests/test_frozen.tsv",
+    "n_targets": 67,
+    "num_steps": 2,
+    "step_scales": [
+      1.0,
+      0.5
+    ],
+    "mean_prep_sec_per_rna": 0.0423,
+    "mean_gpu_sec_per_rna": 0.2152,
+    "max_gpu_sec_per_rna": 0.7623,
+    "mean_write_sec_per_rna": 0.0257,
+    "mean_e2e_sec_per_rna": 0.2832,
+    "max_e2e_sec_per_rna": 1.1202,
+    "mean_total_disp_a": 0.1891
+  },
+  "test67_ep10_2step": {
+    "checkpoint": "/storage9920/home/tinghao.xia/abrefine_rna_runs/phase3_r1_6A_geom_only_10ep/last.pt",
+    "manifest": "/storage9920/home/tinghao.xia/data_manifests/test_frozen.tsv",
+    "n_targets": 67,
+    "num_steps": 2,
+    "step_scales": [
+      1.0,
+      0.5
+    ],
+    "mean_prep_sec_per_rna": 0.0417,
+    "mean_gpu_sec_per_rna": 0.2147,
+    "max_gpu_sec_per_rna": 0.7628,
+    "mean_write_sec_per_rna": 0.026,
+    "mean_e2e_sec_per_rna": 0.2823,
+    "max_e2e_sec_per_rna": 1.103,
+    "mean_total_disp_a": 0.317
+  },
+  "test67_openmm_v1_raw": {
+    "n_total": 67,
+    "n_ok": 64,
+    "n_fail": 3,
+    "failed_pids": [
+      "9BCI",
+      "9BLM",
+      "9G4R"
+    ],
+    "failed_reasons": {
+      "9BCI": "fallback:ValueError:No template found for residue 37 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atom",
+      "9BLM": "fallback:ValueError:No template found for residue 55 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atom",
+      "9G4R": "fallback:ValueError:No template found for residue 1 (C).  The atoms and bonds in the residue match C, but the set of externally bonded atoms"
+    },
+    "zero_drift_ok_pids": [
+      "9BZC",
+      "9QTJ",
+      "9UW0"
+    ],
+    "mean_e2e_sec_ok": 2.9987,
+    "mean_e2e_sec_all": 2.8644,
+    "max_e2e_sec_ok": 6.548,
+    "mean_drift_a_ok": 0.1135
+  },
+  "test67_openmm_v1_1step": {
+    "n_total": 67,
+    "n_ok": 62,
+    "n_fail": 5,
+    "failed_pids": [
+      "9BCI",
+      "9BLM",
+      "9E74",
+      "9G4R",
+      "9LEL"
+    ],
+    "failed_reasons": {
+      "9BCI": "fallback:ValueError:No template found for residue 37 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atom",
+      "9BLM": "fallback:ValueError:No template found for residue 55 (A).  The atoms and bonds in the residue match A, but the set of externally bonded atom",
+      "9E74": "fallback:OpenMMException:Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Quest",
+      "9G4R": "fallback:ValueError:No template found for residue 1 (C).  The atoms and bonds in the residue match C, but the set of externally bonded atoms",
+      "9LEL": "fallback:OpenMMException:Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Quest"
+    },
+    "zero_drift_ok_pids": [
+      "9E75",
+      "9K9K",
+      "9M79"
+    ],
+    "mean_e2e_sec_ok": 1.3725,
+    "mean_e2e_sec_all": 1.2701,
+    "max_e2e_sec_ok": 5.833,
+    "mean_drift_a_ok": 0.0953
+  },
+  "test67_openmm_v2_raw": {
+    "n_total": 67,
+    "n_ok": 67,
+    "n_fail": 0,
+    "failed_pids": [],
+    "failed_reasons": {},
+    "zero_drift_ok_pids": [
+      "9KGG",
+      "9UW0"
+    ],
+    "mean_e2e_sec_ok": 2.8013,
+    "mean_e2e_sec_all": 2.8013,
+    "max_e2e_sec_ok": 7.0056,
+    "mean_drift_a_ok": 0.1075
+  },
+  "test67_openmm_v2_1step": {
+    "n_total": 67,
+    "n_ok": 67,
+    "n_fail": 0,
+    "failed_pids": [],
+    "failed_reasons": {},
+    "zero_drift_ok_pids": [
+      "9E75",
+      "9M79"
+    ],
+    "mean_e2e_sec_ok": 1.5479,
+    "mean_e2e_sec_all": 1.5479,
+    "max_e2e_sec_ok": 5.9417,
+    "mean_drift_a_ok": 0.0968
+  }
+}

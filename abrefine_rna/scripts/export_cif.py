@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -9,11 +10,27 @@ import numpy as np
 import torch
 
 
+def _default_data_v2_root() -> Path:
+    env = os.environ.get("ABREFINE_DATA_V2_ROOT")
+    if env:
+        return Path(env)
+    return Path.home() / "Data_V2"
+
+
+def _default_native_root() -> Path:
+    env = os.environ.get("ABREFINE_NATIVE_ROOT")
+    if env:
+        return Path(env)
+    return Path.home() / "pdb_data"
+
+
 def resolve_prediction_cif(
     pt_data: dict,
-    data_v2_root: Path = Path.home() / "Data_V2",
+    data_v2_root: Optional[Path] = None,
     split_hint: Optional[str] = None,
 ) -> Path:
+    if data_v2_root is None:
+        data_v2_root = _default_data_v2_root()
     recorded = pt_data.get("source_predicted_cif")
     if recorded and Path(recorded).is_file():
         return Path(recorded)
@@ -30,8 +47,10 @@ def resolve_prediction_cif(
 
 def resolve_native_cif(
     pt_data: dict,
-    native_root: Path = Path.home() / "pdb_data",
+    native_root: Optional[Path] = None,
 ) -> Path:
+    if native_root is None:
+        native_root = _default_native_root()
     recorded = pt_data.get("source_native_cif")
     if recorded and Path(recorded).is_file():
         return Path(recorded)
@@ -47,7 +66,7 @@ def write_refined_cif(
     pt_path: Path,
     refined_all_atom_pos: np.ndarray | torch.Tensor,
     out_cif: Path,
-    data_v2_root: Path = Path.home() / "Data_V2",
+    data_v2_root: Optional[Path] = None,
 ) -> Path:
     """Update `_atom_site.Cartn_{x,y,z}` of template Protenix CIF with refined all-atom coordinates."""
     import gemmi
