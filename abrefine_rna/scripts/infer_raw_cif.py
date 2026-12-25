@@ -22,6 +22,7 @@ import torch
 
 from abrefine_rna.constants import ATOM_NAME_TO_ID
 from abrefine_rna.data.dataset import build_dynamic_edges_gpu
+from abrefine_rna.models.ot_cfm import OTCFMRefiner
 from abrefine_rna.scripts.infer_iterative import build_model_from_ckpt
 
 RES_NAME_TO_ID = {
@@ -55,6 +56,9 @@ def refine_cif(
     max_neighbors: int,
     scales: List[float],
     device: torch.device,
+    ot_cfm_nfe: int = 0,
+    ot_cfm_solver: str = "euler",
+    ot_cfm_step_scale: float = 1.0,
 ) -> Dict:
     st = gemmi.read_structure(str(in_cif))
     model0 = st[0]
@@ -91,18 +95,41 @@ def refine_cif(
     aid_t = torch.tensor(aids, dtype=torch.long, device=device)
     rt_t = torch.tensor(rtypes, dtype=torch.long, device=device)
     ri_t = torch.tensor(ridxs, dtype=torch.long)
+    ri_dev = ri_t.to(device)
+    res_batch = torch.zeros(res_counter, dtype=torch.long, device=device)
     b_idx = torch.zeros(pos.shape[0], dtype=torch.long, device=device)
     static_e = build_covalent_edges(pos_cpu, ri_t, torch.tensor(aids, dtype=torch.long)).to(device)
     extra = torch.empty((pos.shape[0], 0), dtype=torch.float32, device=device)
+    is_hier = hasattr(model, "meso_blocks")
 
     if device.type == "cuda":
         torch.cuda.synchronize()
     t0 = time.perf_counter()
-    for sc in scales:
-        ei = build_dynamic_edges_gpu(pos, b_idx, max_radius=max_radius, max_neighbors=max_neighbors, static_edge_index=static_e)
+    if ot_cfm_nfe > 0:
+        cfm = OTCFMRefiner(model, max_radius=max_radius, max_neighbors=max_neighbors)
+        batch_dev = {
+            "pos_pred": pos,
+            "atomic_numbers": z_t,
+            "atom_name_id": aid_t,
+            "residue_type_atom": rt_t,
+            "extra_node_feat": extra,
+            "batch": b_idx,
+            "static_edge_index": static_e,
+            "residue_index": ri_dev,
+            "res_batch": res_batch,
+        }
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-            disp = model(pos, z_t, aid_t, rt_t, ei, b_idx, extra_node_feat=extra)
-        pos = pos + float(sc) * disp.float()
+            pos = cfm.sample_ode(batch_dev, nfe=ot_cfm_nfe, method=ot_cfm_solver, step_scale=ot_cfm_step_scale)
+    else:
+        for sc in scales:
+            ei = build_dynamic_edges_gpu(pos, b_idx, max_radius=max_radius, max_neighbors=max_neighbors, static_edge_index=static_e)
+            fwd_kw = {"extra_node_feat": extra}
+            if is_hier:
+                fwd_kw["residue_index"] = ri_dev
+                fwd_kw["res_batch"] = res_batch
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+                disp = model(pos, z_t, aid_t, rt_t, ei, b_idx, **fwd_kw)
+            pos = pos + float(sc) * disp.float()
     if device.type == "cuda":
         torch.cuda.synchronize()
     elapsed = time.perf_counter() - t0
@@ -125,6 +152,9 @@ def main() -> None:
     parser.add_argument("--input-dir", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--step-scales", type=str, default="1.0,0.5")
+    parser.add_argument("--ot-cfm-nfe", type=int, default=0)
+    parser.add_argument("--ot-cfm-solver", type=str, default="euler", choices=["euler", "heun"])
+    parser.add_argument("--ot-cfm-step-scale", type=float, default=1.0)
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -134,6 +164,8 @@ def main() -> None:
     scales = [float(x) for x in args.step_scales.split(",")]
     max_radius = float(cfg.get("max_radius", 6.0))
     max_neighbors = int(cfg.get("max_neighbors", 24))
+    is_ot_cfm = bool(cfg.get("use_ot_cfm", False))
+    cfm_nfe = int(args.ot_cfm_nfe) if int(args.ot_cfm_nfe) > 0 else (len(scales) if is_ot_cfm else 0)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     mf = args.manifest or args.foldbench_manifest
@@ -150,7 +182,10 @@ def main() -> None:
             else:
                 in_cif = Path(row["fb_rank1_cif"])
             t_e2e0 = time.perf_counter()
-            res = refine_cif(in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device)
+            res = refine_cif(
+                in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device,
+                ot_cfm_nfe=cfm_nfe, ot_cfm_solver=args.ot_cfm_solver, ot_cfm_step_scale=float(args.ot_cfm_step_scale),
+            )
             res["e2e_sec"] = round(time.perf_counter() - t_e2e0, 4)
             res["pdb_id"] = pid
             recs.append(res)
@@ -158,7 +193,10 @@ def main() -> None:
         for in_cif in sorted(args.input_dir.glob("*.cif")):
             pid = in_cif.stem.upper()
             t_e2e0 = time.perf_counter()
-            res = refine_cif(in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device)
+            res = refine_cif(
+                in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device,
+                ot_cfm_nfe=cfm_nfe, ot_cfm_solver=args.ot_cfm_solver, ot_cfm_step_scale=float(args.ot_cfm_step_scale),
+            )
             res["e2e_sec"] = round(time.perf_counter() - t_e2e0, 4)
             res["pdb_id"] = pid
             recs.append(res)

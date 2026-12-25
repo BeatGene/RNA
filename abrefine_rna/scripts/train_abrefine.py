@@ -133,6 +133,7 @@ def evaluate_fast_val(
     dist_loss_fn: Optional[RNALocalDistanceLoss] = None,
     conf_gate_strength: float = 0.0,
     export_dir: Optional[Path] = None,
+    ot_cfm_wrapper: Optional[OTCFMRefiner] = None,
 ) -> Dict:
     """Fast GPU validation on all 69 val_clean targets (optionally exporting refined mmCIFs for OST)."""
     model.eval()
@@ -162,7 +163,21 @@ def evaluate_fast_val(
             )
 
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-                if hasattr(model, "meso_blocks"):
+                if ot_cfm_wrapper is not None:
+                    b_dev = {
+                        "pos_pred": pos,
+                        "atomic_numbers": z,
+                        "atom_name_id": aid,
+                        "residue_type_atom": rtype_a,
+                        "extra_node_feat": extra,
+                        "batch": b_idx,
+                        "static_edge_index": static_e,
+                        "residue_index": b["residue_index"].to(device),
+                        "res_batch": b["res_batch"].to(device),
+                    }
+                    pos_out = ot_cfm_wrapper.sample_ode(b_dev, nfe=4, method="euler", step_scale=1.0)
+                    pred_disp = pos_out - pos
+                elif hasattr(model, "meso_blocks"):
                     pred_disp = model(
                         pos, z, aid, rtype_a, edge_index, b_idx,
                         extra_node_feat=extra,
@@ -266,14 +281,58 @@ def run_ost_val_clean(
     structures_val_dir: Path,
     reuse_ost_val_dir: Path,
     reuse_ns_val_dir: Path,
-    workers: int = 32,
+    workers: int = 16,
+    val_pt_index: Optional[Path] = None,
+    native_dir: Optional[Path] = None,
 ) -> Dict:
-    """Invoke unified evaluate_suite.py to score exported val_clean CIFs with OST 2.8.0."""
+    """Invoke audited PT-numbering OST 2.8.0 evaluator (or legacy evaluate_suite fallback)."""
+    out_eval_dir.mkdir(parents=True, exist_ok=True)
+    if val_pt_index is not None and val_pt_index.is_file() and native_dir is not None:
+        ost_py = Path(os.environ.get("OST_PYTHON", "/usr/local/bin/ost-python"))
+        out_tsv = out_eval_dir / f"{model_name}_pt_scores.tsv"
+        cmd = [
+            str(ost_py),
+            str(Path(__file__).resolve().parents[1] / "evaluation" / "pt_rescore.py"),
+            "score-pt",
+            "--pt-index-json", str(val_pt_index),
+            "--native-dir", str(native_dir),
+            "--pred-dir", str(pred_cif_dir),
+            "--method-name", model_name,
+            "--output-tsv", str(out_tsv),
+            "--workers", str(workers),
+        ]
+        subprocess.run(cmd, check=True)
+        s = json.loads(out_tsv.with_suffix(".summary.json").read_text(encoding="utf-8"))
+        # Audited val_clean(69) input baseline (from 2026-12-18 .pt rescore)
+        val_in_lddt = 0.614410
+        val_in_c3 = 11.222286
+        lddt = s.get("lddt_mean")
+        c3 = s.get("c3_rmsd_mean")
+        return {
+            "ost_lddt": lddt,
+            "ost_lddt_imp": round(lddt - val_in_lddt, 6) if lddt is not None else None,
+            "ost_lddt_ns": s.get("lddt_no_stereo_mean"),
+            "ost_tm": s.get("tm_score_mean"),
+            "ost_gdt": s.get("gdt_ts_mean"),
+            "ost_c3_rmsd": c3,
+            "ost_c3_imp": round(val_in_c3 - c3, 6) if c3 is not None else None,
+            "ost_aa_rmsd": s.get("all_atom_rmsd_mean"),
+            "ost_viol_any_targets": s.get("viol_any_targets"),
+            "ost_viol_nz": [
+                s.get("viol_clashes_nz_targets"),
+                s.get("viol_bad_bonds_nz_targets"),
+                s.get("viol_bad_angles_nz_targets"),
+            ],
+            "ost_viol_med": [
+                s.get("viol_clashes_median"),
+                s.get("viol_bad_bonds_median"),
+                s.get("viol_bad_angles_median"),
+            ],
+        }
     cmd = [
         sys.executable,
         str(Path(__file__).resolve().parents[1] / "evaluation" / "evaluate_suite.py"),
         "--structures-dir", str(structures_val_dir),
-        "--models",
         "--extra-model-dir", f"{model_name}={pred_cif_dir}",
         "--manifest", str(val_manifest),
         "--reuse-ost-root", str(reuse_ost_val_dir),
@@ -281,8 +340,6 @@ def run_ost_val_clean(
         "--output-dir", str(out_eval_dir),
         "--workers", str(workers),
     ]
-    # Remove empty --models flag cleanly
-    cmd.remove("--models")
     subprocess.run(cmd, check=True)
     summary = json.loads((out_eval_dir / "summary.json").read_text(encoding="utf-8"))
     ov = {r["metric"]: r for r in summary["overall"] if r["model"] == model_name}
@@ -379,6 +436,10 @@ def main() -> None:
     parser.add_argument("--use-ema", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--near-native-prob", type=float, default=0.0)
     parser.add_argument("--confidence-dropout-prob", type=float, default=0.0)
+    parser.add_argument("--val-pt-index", type=Path, default=None,
+                        help="Audited PT-numbering JSON index for val_clean OST 2.8.0 scoring")
+    parser.add_argument("--native-dir", type=Path, default=None,
+                        help="Native experimental mmCIF directory for audited PT-numbering scoring")
     parser.add_argument("--ost-eval-every", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--resume", type=Path, default=None)
@@ -757,6 +818,7 @@ def main() -> None:
             model, ema, val_samples, device, args.representation,
             args.max_radius, args.max_neighbors, shift_loss_fn, rb_loss_fn,
             dist_loss_fn=dist_loss_fn, conf_gate_strength=args.conf_gate_strength, export_dir=cif_dir,
+            ot_cfm_wrapper=ot_cfm_wrapper,
         )
 
         rec = {
@@ -782,8 +844,15 @@ def main() -> None:
                 args.structures_val_dir,
                 args.reuse_ost_val_dir,
                 args.reuse_ns_val_dir,
+                val_pt_index=args.val_pt_index,
+                native_dir=args.native_dir,
             )
             rec.update(ost_res)
+            # Persist every evaluated epoch checkpoint so post-hoc audits never miss weights
+            torch.save(
+                {"epoch": epoch, "model": model.state_dict(), "ema": ema.state_dict() if ema else None, "metrics": rec, "args": vars(args)},
+                args.output_dir / f"epoch_{epoch:02d}.pt",
+            )
             # Composite score prioritizing positive lDDT + C3' RMSD improvement
             comp_score = (ost_res.get("ost_lddt") or 0.0) + 0.05 * (ost_res.get("ost_c3_imp") or 0.0)
             if comp_score > best_score:

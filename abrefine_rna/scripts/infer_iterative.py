@@ -25,6 +25,8 @@ from abrefine_rna.data.dataset import build_dynamic_edges_gpu, collate_rna_batch
 from abrefine_rna.data.r2_reconstruct import reconstruct_r2_to_all_atom
 from abrefine_rna.models.ema import ExponentialMovingAverage
 from abrefine_rna.models.equiformer import ABRefineRNAModel
+from abrefine_rna.models.hierarchical_equiformer import HierarchicalABRefineRNAModel
+from abrefine_rna.models.ot_cfm import OTCFMRefiner
 from abrefine_rna.models.torchmd_equivariant import TorchMDNetRNAModel
 from abrefine_rna.scripts.export_cif import write_refined_cif
 
@@ -67,6 +69,31 @@ def build_model_from_ckpt(ckpt: Dict, extra_dim: int, device: torch.device) -> T
             extra_node_dim=extra_dim,
             output_scale_init=float(cfg.get("output_scale_init", 0.05)),
         ).to(device)
+    elif backbone == "hierarchical_equiformer":
+        model = HierarchicalABRefineRNAModel(
+            num_layers=int(cfg.get("num_layers", 4)),
+            sphere_channels=int(cfg.get("sphere_channels", 72)),
+            attn_hidden_channels=int(cfg.get("attn_hidden_channels", 64)),
+            num_heads=int(cfg.get("num_heads", 4)),
+            attn_alpha_channels=32,
+            attn_value_channels=16,
+            ffn_hidden_channels=int(cfg.get("ffn_hidden_channels", 64)),
+            edge_channels=32,
+            lmax=2,
+            mmax=2,
+            grid_resolution=int(cfg.get("grid_resolution", 10)),
+            max_radius=float(cfg.get("max_radius", 6.0)),
+            meso_radius=float(cfg.get("meso_radius", 24.0)),
+            meso_channels=int(cfg.get("meso_channels", 64)),
+            num_distance_basis=128,
+            extra_node_dim=extra_dim,
+            alpha_drop=0.1,
+            drop_path_rate=0.05,
+            proj_drop=0.0,
+            checkpoint_blocks=False,
+            output_scale_init=float(cfg.get("output_scale_init", 0.05)),
+            use_time_emb=bool(cfg.get("use_ot_cfm", False)),
+        ).to(device)
     else:
         model = ABRefineRNAModel(
             num_layers=int(cfg.get("num_layers", 4)),
@@ -88,6 +115,7 @@ def build_model_from_ckpt(ckpt: Dict, extra_dim: int, device: torch.device) -> T
             proj_drop=0.0,
             checkpoint_blocks=False,
             output_scale_init=float(cfg.get("output_scale_init", 0.05)),
+            use_time_emb=bool(cfg.get("use_ot_cfm", False)),
         ).to(device)
 
     model.load_state_dict(ckpt["model"])
@@ -113,6 +141,10 @@ def main() -> None:
     parser.add_argument("--num-steps", type=int, default=1)
     parser.add_argument("--step-scales", type=str, default="",
                         help="Comma-separated per-step multipliers, e.g. '1.0,0.5,0.25'")
+    parser.add_argument("--ot-cfm-nfe", type=int, default=0,
+                        help="If >0 (or auto for use_ot_cfm ckpts), run OT-CFM ODE sampler with this NFE (1/2/4/8)")
+    parser.add_argument("--ot-cfm-solver", type=str, default="euler", choices=["euler", "heun"])
+    parser.add_argument("--ot-cfm-step-scale", type=float, default=1.0)
     parser.add_argument("--cuda-mem-fraction", type=float, default=0.0)
     args = parser.parse_args()
 
@@ -127,17 +159,21 @@ def main() -> None:
     use_conf = bool(cfg.get("use_confidence", True))
     max_radius = float(cfg.get("max_radius", 6.0))
     max_neighbors = int(cfg.get("max_neighbors", 24))
+    is_ot_cfm = bool(cfg.get("use_ot_cfm", False))
 
     if args.step_scales.strip():
         scales = [float(x) for x in args.step_scales.split(",")]
     else:
         scales = [1.0] * int(args.num_steps)
     n_steps = len(scales)
+    cfm_nfe = int(args.ot_cfm_nfe) if int(args.ot_cfm_nfe) > 0 else (n_steps if is_ot_cfm else 0)
 
     items = load_manifest_pts(args.manifest, args.data_pt_dir)
     first_sample = prepare_sample_from_pt(items[0][2], representation=rep, use_rnafm=use_rnafm, use_confidence=use_conf, is_train=False)
     extra_dim = int(first_sample["extra_node_feat"].shape[-1])
     model, _ = build_model_from_ckpt(ckpt, extra_dim, device)
+    cfm_refiner = OTCFMRefiner(model, max_radius=max_radius, max_neighbors=max_neighbors) if is_ot_cfm else None
+    is_hier = hasattr(model, "meso_blocks")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     timings_gpu = []
@@ -159,19 +195,48 @@ def main() -> None:
         extra = b["extra_node_feat"].to(device)
         b_idx = b["batch"].to(device)
         static_e = b["static_edge_index"].to(device)
+        res_idx = b["residue_index"].to(device) if "residue_index" in b else None
+        res_batch = b["res_batch"].to(device) if "res_batch" in b else None
 
         if device.type == "cuda":
             torch.cuda.synchronize()
         t_gpu_start = time.perf_counter()
         prep_sec = t_gpu_start - t_e2e_start
 
-        for step_scale in scales:
-            edge_index = build_dynamic_edges_gpu(
-                pos, b_idx, max_radius=max_radius, max_neighbors=max_neighbors, static_edge_index=static_e
-            )
+        if cfm_refiner is not None and cfm_nfe > 0:
+            batch_dev = {
+                "pos_pred": pos,
+                "atomic_numbers": z,
+                "atom_name_id": aid,
+                "residue_type_atom": rtype_a,
+                "extra_node_feat": extra,
+                "batch": b_idx,
+                "static_edge_index": static_e,
+            }
+            if res_idx is not None:
+                batch_dev["residue_index"] = res_idx
+            if res_batch is not None:
+                batch_dev["res_batch"] = res_batch
             with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-                pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, extra_node_feat=extra)
-            pos = pos + float(step_scale) * pred_disp.float()
+                pos = cfm_refiner.sample_ode(
+                    batch_dev,
+                    nfe=cfm_nfe,
+                    method=args.ot_cfm_solver,
+                    step_scale=float(args.ot_cfm_step_scale),
+                )
+        else:
+            for step_scale in scales:
+                edge_index = build_dynamic_edges_gpu(
+                    pos, b_idx, max_radius=max_radius, max_neighbors=max_neighbors, static_edge_index=static_e
+                )
+                fwd_kw = {"extra_node_feat": extra}
+                if is_hier and res_idx is not None:
+                    fwd_kw["residue_index"] = res_idx
+                    if res_batch is not None:
+                        fwd_kw["res_batch"] = res_batch
+                with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+                    pred_disp = model(pos, z, aid, rtype_a, edge_index, b_idx, **fwd_kw)
+                pos = pos + float(step_scale) * pred_disp.float()
 
         if device.type == "cuda":
             torch.cuda.synchronize()
