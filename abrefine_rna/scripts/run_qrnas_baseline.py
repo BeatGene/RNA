@@ -244,11 +244,15 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = list(csv.DictReader(args.manifest.open(encoding="utf-8"), delimiter="\t"))
+    id_col = "target_id" if "target_id" in rows[0] else "pdb_id"
+    len_col = "length" if "length" in rows[0] else ("length_pred" if "length_pred" in rows[0] else "length_native")
     tasks = []
     for row in rows:
-        pid = row["pdb_id"].upper()
-        length = int(row["length"])
-        in_cif = args.structures_dir / pid / "input.cif"
+        pid = row[id_col].upper()
+        length = int(row.get(len_col, 0) or 0)
+        cand1 = args.structures_dir / f"{pid}.cif"
+        cand2 = args.structures_dir / pid / "input.cif"
+        in_cif = cand1 if cand1.is_file() else cand2
         if in_cif.is_file():
             tasks.append((pid, length, str(in_cif), str(args.out_dir / f"{pid}.cif"), str(args.qrnas_dir), args.nsteps, args.timeout))
 

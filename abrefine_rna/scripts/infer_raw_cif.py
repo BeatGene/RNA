@@ -120,7 +120,9 @@ def refine_cif(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Direct raw mmCIF inference for pure-geometry ABRefine-RNA.")
     parser.add_argument("--checkpoint", type=Path, required=True)
-    parser.add_argument("--foldbench-manifest", type=Path, required=True)
+    parser.add_argument("--foldbench-manifest", type=Path, default=None)
+    parser.add_argument("--manifest", type=Path, default=None)
+    parser.add_argument("--input-dir", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--step-scales", type=str, default="1.0,0.5")
     args = parser.parse_args()
@@ -134,17 +136,38 @@ def main() -> None:
     max_neighbors = int(cfg.get("max_neighbors", 24))
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    rows = list(csv.DictReader(args.foldbench_manifest.open(encoding="utf-8"), delimiter="\t"))
+    mf = args.manifest or args.foldbench_manifest
     recs = []
-    for row in rows:
-        pid = row["pdb_id"].upper()
-        in_cif = Path(row["fb_rank1_cif"])
-        res = refine_cif(in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device)
-        res["pdb_id"] = pid
-        recs.append(res)
-    mean_s = float(np.mean([r["elapsed_sec"] for r in recs]))
-    print(f"RAW CIF INFER DONE ({len(recs)} targets, scales={scales}): mean_sec={mean_s:.4f}s", flush=True)
-    (args.output_dir / "infer_summary.json").write_text(json.dumps({"mean_sec": mean_s, "targets": recs}, indent=2) + "\n")
+    if mf is not None:
+        rows = list(csv.DictReader(mf.open(encoding="utf-8"), delimiter="\t"))
+        id_col = "target_id" if "target_id" in rows[0] else "pdb_id"
+        for row in rows:
+            pid = row[id_col].upper()
+            if args.input_dir is not None:
+                in_cif = args.input_dir / f"{pid}.cif"
+                if not in_cif.is_file():
+                    in_cif = args.input_dir / f"{pid.lower()}.cif"
+            else:
+                in_cif = Path(row["fb_rank1_cif"])
+            t_e2e0 = time.perf_counter()
+            res = refine_cif(in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device)
+            res["e2e_sec"] = round(time.perf_counter() - t_e2e0, 4)
+            res["pdb_id"] = pid
+            recs.append(res)
+    elif args.input_dir is not None:
+        for in_cif in sorted(args.input_dir.glob("*.cif")):
+            pid = in_cif.stem.upper()
+            t_e2e0 = time.perf_counter()
+            res = refine_cif(in_cif, args.output_dir / f"{pid}.cif", model, max_radius, max_neighbors, scales, device)
+            res["e2e_sec"] = round(time.perf_counter() - t_e2e0, 4)
+            res["pdb_id"] = pid
+            recs.append(res)
+    else:
+        raise ValueError("Specify --manifest or --input-dir")
+    mean_gpu = float(np.mean([r["elapsed_sec"] for r in recs]))
+    mean_e2e = float(np.mean([r["e2e_sec"] for r in recs]))
+    print(f"RAW CIF INFER DONE ({len(recs)} targets, scales={scales}): mean_gpu={mean_gpu:.4f}s mean_e2e={mean_e2e:.4f}s", flush=True)
+    (args.output_dir / "infer_summary.json").write_text(json.dumps({"mean_gpu_sec": mean_gpu, "mean_e2e_sec": mean_e2e, "targets": recs}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

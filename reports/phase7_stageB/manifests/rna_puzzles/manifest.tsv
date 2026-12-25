@@ -1,0 +1,16 @@
+target_id	pdb_id	source_pred_file	length_native	length_pred	max_global_id	best_train_pdb	contained_in_train	contains_train	is_overlap	overlap_reason
+RP03	RP03	3_das_1_rpr.pdb	84	84	0.5333	5U3G			False	
+RP04	RP04	4_das_1_rpr.pdb	126	126	0.7079	2GIS			False	
+RP05	RP05	5_das_1_rpr.pdb	188	188	1.0	4P8Z	4P8Z	4P8Z	True	contained_in:4P8Z;global_id>=1.00:4P8Z
+RP06	RP06	6_Das_1_rpr.pdb	158	168	0.9812	4GXY	4GXY		True	contained_in:4GXY;global_id>=0.98:4GXY
+RP08	RP08	8_Das_1_rpr.pdb	96	96	1.0	4L81	4L81	4L81	True	contained_in:4L81;global_id>=1.00:4L81
+RP09	RP09	9_Das_1_rpr.pdb	71	71	1.0	5KPY	5KPY	5KPY	True	contained_in:5KPY;global_id>=1.00:5KPY
+RP11	RP11	11_Das_1_rpr.pdb	57	57	1.0	5IEM	5IEM	5IEM	True	contained_in:5IEM;global_id>=1.00:5IEM
+RP12	RP12	12_Das_1_rpr.pdb	117	125	1.0	4QLN	4QLN	4QLN	True	contained_in:4QLN;global_id>=1.00:4QLN
+RP13	RP13	13_Das_1_rpr.pdb	60	71	0.9187	4XW7			True	global_id>=0.92:4XW7
+RP14_BOUND	RP14_BOUND	14_DasPostExp_1_rpr.pdb	61	61	0.5145	2N3Q			False	
+RP14_FREE	RP14_FREE	14_DasPostExp_1_rpr.pdb	58	61	0.5086	4K27			False	
+RP17	RP17	17_DasExtraInfo_1_rpr.pdb	58	62	0.5062	7MKY			False	
+RP18	RP18	18_Das_1_rpr.pdb	71	71	1.0	5TPY	5TPY	5TPY	True	contained_in:5TPY;global_id>=1.00:5TPY
+RP21	RP21	21_DasLORES_1_rpr.pdb	41	41	0.9268	5NZ6			True	global_id>=0.93:5NZ6
+RP24	RP24	24_DasTFN_1_rpr.pdb	111	112	1.0	6OL3	6OL3	6OL3	True	contained_in:6OL3;global_id>=1.00:6OL3

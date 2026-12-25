@@ -1,0 +1,16 @@
+target_id	pdb_id	in_test67	n_chains	length_native	source_pred_file	max_global_id	best_train_pdb	contained_in_train	contains_train	is_overlap	overlap_reason
+8UPT	8UPT	True	1	71	8upt_sample_0.cif	0.5714	7KJU			False	
+9BUN	9BUN	False	4	192	9bun_sample_0.cif	0.5198	4GMA			False	
+8FB3	8FB3	False	3	94	8fb3_sample_0.cif	0.4819	5T83			False	
+8V1I	8V1I	False	2	111	8v1i_sample_0.cif	0.5568	6OL3			False	
+8V1H	8V1H	True	1	71	8v1h_sample_0.cif	0.5818	7KJU			False	
+8ITS	8ITS	True	1	46	8its_sample_0.cif	0.5761	6D3P			False	
+8HB8	8HB8	True	1	55	8hb8_sample_0.cif	0.5424	2MIY			False	
+8FZA	8FZA	False	2	55	8fza_sample_0.cif	0.4909	5DUN			False	
+7WII	7WII	True	1	49	7wii_sample_0.cif	0.614	7D81			False	
+7WIA	7WIA	True	1	49	7wia_sample_0.cif	0.594	7D81			False	
+8XZR	8XZR	False	1	52	8xzr_sample_0.cif	0.5481	2LU0			False	
+7SXP	7SXP	True	1	19	7sxp_sample_0.cif	0.5579	2RLU			False	
+9G7C	9G7C	True	1	224	9g7c_sample_0.cif	0.5147	3DHS			False	
+7ZJ4	7ZJ4	True	1	374	7zj4_sample_0.cif	0.5052	7EZ0			False	
+8UTG	8UTG	False	2	42	8utg_sample_0.cif	0.5452	6E8U			False	
